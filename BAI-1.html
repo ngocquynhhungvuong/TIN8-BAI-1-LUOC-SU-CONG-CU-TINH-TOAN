@@ -1,0 +1,2376 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bảo tàng số: Lịch sử máy tính - Tin học 8</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter hỗ trợ tiếng Việt rõ nét -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #090e1f;
+            background-image:
+                radial-gradient(circle at 12% 8%, rgba(250, 204, 21, 0.10), transparent 36%),
+                radial-gradient(circle at 88% 18%, rgba(244, 63, 94, 0.09), transparent 34%),
+                radial-gradient(circle at 50% 85%, rgba(56, 189, 248, 0.08), transparent 42%);
+            color: #f1f5f9;
+        }
+
+        /* Hiệu ứng xuất hiện mượt cho Modal */
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: translateY(14px) scale(0.97);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        .animate-modal-in {
+            animation: modalIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Thanh cuộn tinh gọn cho khu vực nội dung dài */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.55);
+            border-radius: 9999px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(250, 204, 21, 0.35);
+            border-radius: 9999px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(250, 204, 21, 0.65);
+        }
+
+        /* Chặn tràn ngang ngoài ý muốn trên màn hình di động */
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-yellow-400/30 selection:text-yellow-100">
+
+    <!-- ================================================================
+         THANH ĐIỀU HƯỚNG CỐ ĐỊNH PHÍA TRÊN
+         ================================================================ -->
+    <header class="sticky top-0 z-40 bg-[#090e1f]/85 backdrop-blur-md border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <!-- Logo -->
+            <a href="#top" class="flex items-center gap-2.5 min-w-0 group">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-yellow-400 to-amber-600 text-slate-950 flex items-center justify-center shadow-lg shadow-yellow-500/20 shrink-0 group-hover:scale-105 transition">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 21h18"/>
+                        <path d="M5 21V10l7-5 7 5v11"/>
+                        <path d="M9 21v-6h6v6"/>
+                    </svg>
+                </div>
+                <div class="truncate">
+                    <div class="text-sm sm:text-base font-bold text-white leading-tight truncate">Bảo Tàng Số</div>
+                    <div class="text-[11px] sm:text-xs text-yellow-300/90 font-medium truncate">Tin học 8 • Cơ khí &amp; 5 Thế hệ</div>
+                </div>
+            </a>
+
+            <!-- Liên kết điều hướng trên màn hình trung bình trở lên -->
+            <nav class="hidden md:flex items-center gap-1 text-sm font-medium text-slate-300" aria-label="Điều hướng chính">
+                <a href="#gallery" class="px-3 py-2 rounded-xl hover:bg-white/10 hover:text-yellow-300 transition">Phòng trưng bày</a>
+                <a href="#timeline" class="px-3 py-2 rounded-xl hover:bg-white/10 hover:text-yellow-300 transition">Dòng thời gian</a>
+                <a href="#comparison" class="px-3 py-2 rounded-xl hover:bg-white/10 hover:text-yellow-300 transition">So sánh</a>
+                <a href="#quiz" class="px-3 py-2 rounded-xl hover:bg-white/10 hover:text-yellow-300 transition">Trắc nghiệm</a>
+            </nav>
+
+            <!-- Tiến độ tham quan & Nút Cài đặt Giáo viên -->
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-yellow-400/30 text-xs font-medium text-yellow-200" title="Tiến độ tham quan các gian trưng bày">
+                    <span>Đã xem</span>
+                    <span id="headerProgressText" class="font-bold text-yellow-400">0/6</span>
+                </div>
+                <button id="openSettingsBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-yellow-400 hover:text-slate-950 text-slate-100 text-xs sm:text-sm font-semibold border border-white/15 transition cursor-pointer min-h-[40px]" aria-label="Cài đặt video, ảnh và Google Drive">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                    <span class="hidden sm:inline">Cài đặt GV</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="top" class="flex-1">
+        <!-- ============================================================
+             PHẦN GIỚI THIỆU (HERO) & THANH TIẾN ĐỘ THAM QUAN
+             ============================================================ -->
+        <section class="relative overflow-hidden py-10 sm:py-14 lg:py-16 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-5xl mx-auto text-center">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-yellow-400/10 border border-yellow-400/30 text-yellow-300 text-xs sm:text-sm font-semibold mb-5">
+                    <span>🏛️</span>
+                    <span>Bài giảng tương tác Tin học 8</span>
+                </div>
+
+                <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-tight">
+                    Bảo Tàng Số: <span class="text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-amber-400 to-rose-400">Lịch Sử Phát Triển Máy Tính</span>
+                </h1>
+
+                <p class="mt-4 text-sm sm:text-base lg:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed">
+                    Khám phá hành trình kỳ diệu từ <strong class="text-white">bàn tính cổ, máy cơ khí Pascaline &amp; Charles Babbage</strong> qua những chiếc máy tính điện tử khổng lồ đến kỷ nguyên trí tuệ nhân tạo (AI). Nhấp vào từng khung tranh để xem <strong class="text-yellow-300">Video tư liệu</strong> và <strong class="text-white">hồ sơ kỹ thuật</strong> chi tiết!
+                </p>
+
+                <!-- Các nút hành động chính -->
+                <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
+                    <a href="#gallery" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-300 hover:to-amber-400 text-slate-950 font-bold text-sm shadow-lg shadow-yellow-500/20 transition min-h-[46px]">
+                        <span>Khám phá 6 gian trưng bày</span>
+                        <span aria-hidden="true">↓</span>
+                    </a>
+                    <button id="openOverviewBtn" type="button" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 text-rose-200 font-semibold text-sm transition cursor-pointer min-h-[46px]">
+                        <span>▶</span>
+                        <span>Video tổng quan 4 phút</span>
+                    </button>
+                    <a href="#quiz" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-sm transition min-h-[46px]">
+                        <span>📝</span>
+                        <span>Trắc nghiệm &amp; Nộp điểm</span>
+                    </a>
+                </div>
+
+                <!-- Thanh tiến độ khám phá -->
+                <div class="mt-8 max-w-xl mx-auto p-4 sm:p-5 rounded-2xl bg-slate-900/65 border border-white/10 backdrop-blur-sm text-left">
+                    <div class="flex items-center justify-between text-xs sm:text-sm mb-2">
+                        <span class="text-slate-300 font-medium">Hành trình khám phá bảo tàng</span>
+                        <span id="progressBadge" class="font-bold text-yellow-400">0 / 6 gian trưng bày</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                        <div id="progressBar" class="h-full bg-gradient-to-r from-yellow-400 via-amber-400 to-rose-500 rounded-full transition-all duration-500" style="width: 0%;"></div>
+                    </div>
+                    <p id="progressHint" class="mt-2 text-xs text-slate-400">Hãy mở đủ 6 gian trưng bày để hoàn thành chứng nhận tham quan!</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================
+             PHÒNG TRƯNG BÀY 6 CỘT MỐC LỊCH SỬ
+             ============================================================ -->
+        <section id="gallery" class="py-10 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-7xl mx-auto">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-widest text-rose-400">Không gian chính</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Phòng trưng bày 6 cột mốc lịch sử</h2>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-400">Nhấp hoặc chạm vào từng khung tranh để mở video tư liệu &amp; thông tin chi tiết.</p>
+                </div>
+
+                <!-- Lưới hiển thị các thẻ hiện vật (3 cột x 2 hàng cân đối trên màn hình lớn) -->
+                <div id="galleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+            </div>
+        </section>
+
+        <!-- ============================================================
+             DÒNG THỜI GIAN TƯƠNG TÁC
+             ============================================================ -->
+        <section id="timeline" class="py-10 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-7xl mx-auto">
+                <div class="mb-6">
+                    <span class="text-xs font-bold uppercase tracking-widest text-amber-400">Trục lịch sử</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Dòng thời gian tiến hóa máy tính</h2>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">Chọn một cột mốc bên dưới để xem nhanh bước ngoặt công nghệ.</p>
+                </div>
+
+                <div class="p-5 sm:p-6 rounded-3xl bg-slate-900/65 border border-white/10 space-y-5">
+                    <div id="timelineNodes" class="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3.5"></div>
+
+                    <!-- Khung thông tin chi tiết cột mốc đang chọn -->
+                    <div id="timelineDetail" class="p-5 rounded-2xl bg-slate-950/70 border border-yellow-400/25 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div class="space-y-1.5 min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span id="timelineDetailYear" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-yellow-400/15 text-yellow-300 border border-yellow-400/30"></span>
+                                <h3 id="timelineDetailTitle" class="text-base sm:text-lg font-bold text-white"></h3>
+                            </div>
+                            <p id="timelineDetailText" class="text-sm text-slate-300 leading-relaxed"></p>
+                        </div>
+                        <button id="timelineOpenExhibitBtn" type="button" class="px-4 py-2.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 text-xs sm:text-sm font-bold shrink-0 transition cursor-pointer min-h-[44px]">
+                            Mở video tư liệu →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================
+             BẢNG SO SÁNH THỜI KỲ CƠ KHÍ & 5 THẾ HỆ MÁY TÍNH
+             ============================================================ -->
+        <section id="comparison" class="py-10 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-7xl mx-auto">
+                <div class="mb-6">
+                    <span class="text-xs font-bold uppercase tracking-widest text-sky-400">Tổng hợp kiến thức</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Bảng so sánh thời kỳ cơ khí &amp; 5 thế hệ máy tính</h2>
+                </div>
+
+                <div class="rounded-3xl bg-slate-900/65 border border-white/10 overflow-hidden">
+                    <div class="overflow-x-auto custom-scrollbar">
+                        <table class="w-full min-w-[780px] text-left border-collapse">
+                            <thead>
+                                <tr class="bg-white/5 text-xs uppercase tracking-wider text-yellow-300">
+                                    <th class="py-3.5 px-4 font-bold">Giai đoạn</th>
+                                    <th class="py-3.5 px-4 font-bold">Thời gian</th>
+                                    <th class="py-3.5 px-4 font-bold">Công nghệ / Linh kiện</th>
+                                    <th class="py-3.5 px-4 font-bold">Kích thước &amp; Năng lượng</th>
+                                    <th class="py-3.5 px-4 font-bold">Tốc độ xử lý</th>
+                                    <th class="py-3.5 px-4 font-bold">Ví dụ tiêu biểu</th>
+                                </tr>
+                            </thead>
+                            <tbody id="comparisonTableBody" class="divide-y divide-white/10 text-sm text-slate-200"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================
+             TRẮC NGHIỆM TIN HỌC 8 & GỬI KẾT QUẢ QUA GOOGLE DRIVE
+             ============================================================ -->
+        <section id="quiz" class="py-10 pb-16 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-4xl mx-auto">
+                <div class="p-5 sm:p-8 rounded-3xl bg-gradient-to-br from-slate-900/85 via-[#131d3a]/85 to-slate-900/85 border border-yellow-400/25 shadow-2xl">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-widest text-emerald-400">Ôn tập nhanh</span>
+                            <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Thử thách trắc nghiệm Tin học 8</h2>
+                            <p class="text-sm text-slate-300 mt-1">Hoàn thành 11 câu hỏi sau khi tham quan 6 gian trưng bày &amp; gửi kết quả cho giáo viên!</p>
+                        </div>
+                        <div class="flex items-center gap-3 bg-slate-900/75 px-4 py-2.5 rounded-2xl border border-white/10 shrink-0 self-start sm:self-auto">
+                            <span class="text-xs text-slate-400">Điểm số</span>
+                            <span id="quizScoreText" class="text-lg font-extrabold text-yellow-400">0/11</span>
+                        </div>
+                    </div>
+
+                    <div id="quizContainer"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ================================================================
+         CHÂN TRANG
+         ================================================================ -->
+    <footer class="border-t border-white/10 bg-slate-950/75 py-6 px-4 sm:px-6">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-slate-400 text-center sm:text-left">
+            <div>🏛️ <strong class="text-slate-200">Bảo Tàng Số: Lịch Sử Máy Tính</strong> — Học liệu tương tác môn Tin học 8.</div>
+            <div>Dữ liệu điểm cục bộ &amp; liên kết Google Drive (Google Sheets) qua Apps Script.</div>
+        </div>
+    </footer>
+
+    <!-- ================================================================
+         MODAL XEM VIDEO & HỒ SƠ HIỆN VẬT
+         ================================================================ -->
+    <div id="videoModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="animate-modal-in relative w-full max-w-4xl max-h-[92vh] bg-[#0f1730] border border-yellow-400/40 rounded-3xl shadow-2xl overflow-hidden flex flex-col">
+            <!-- Thanh tiêu đề modal -->
+            <div class="flex items-start justify-between gap-4 px-5 sm:px-6 py-4 bg-slate-950/70 border-b border-white/10">
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2 mb-1">
+                        <span id="modalBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-yellow-400/20 text-yellow-300 border border-yellow-400/30"></span>
+                        <span id="modalPeriod" class="text-xs text-slate-400 font-medium"></span>
+                    </div>
+                    <h2 id="modalTitle" class="text-lg sm:text-xl font-bold text-white leading-snug"></h2>
+                </div>
+                <button id="closeVideoModalBtn" type="button" class="w-10 h-10 rounded-xl bg-white/10 hover:bg-rose-500 text-white flex items-center justify-center transition cursor-pointer shrink-0" aria-label="Đóng cửa sổ video">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 6 6 18"/>
+                        <path d="m6 6 12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Thân modal cuộn được -->
+            <div class="overflow-y-auto custom-scrollbar p-5 sm:p-6 space-y-4 flex-1">
+                <!-- Thanh chọn nguồn video & nút mở YouTube trực tiếp -->
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="inline-flex p-1 rounded-xl bg-slate-950/80 border border-white/10 gap-1">
+                        <button id="tabMainVideo" type="button" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-yellow-400 text-slate-950 transition cursor-pointer">Video gian trưng bày</button>
+                        <button id="tabOverviewVideo" type="button" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition cursor-pointer">Tổng quan 4 phút</button>
+                    </div>
+                    <a id="externalYoutubeLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 text-rose-200 text-xs sm:text-sm font-semibold transition">
+                        <span>Mở trên YouTube</span>
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                            <polyline points="15 3 21 3 21 9"/>
+                            <line x1="10" y1="14" x2="21" y2="3"/>
+                        </svg>
+                    </a>
+                </div>
+
+                <!-- Danh sách video phụ (ví dụ: Bàn tính / Pascaline / Babbage trong gian Cơ khí) -->
+                <div id="extraVideosBar" class="hidden flex-wrap items-center gap-2"></div>
+
+                <!-- Khung phát video tỷ lệ 16:9 -->
+                <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-950 border border-white/10 shadow-inner">
+                    <iframe id="videoPlayer" class="w-full h-full border-0" src="" title="Video tư liệu lịch sử máy tính" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                </div>
+
+                <p id="videoMetaInfo" class="text-xs text-slate-400"></p>
+
+                <!-- Hồ sơ kỹ thuật chi tiết của hiện vật -->
+                <div id="exhibitDetailsPanel" class="space-y-4 pt-2 border-t border-white/10">
+                    <p id="modalDescription" class="text-sm text-slate-200 leading-relaxed"></p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                        <div class="p-3.5 rounded-2xl bg-slate-900/75 border border-white/10">
+                            <div class="text-yellow-300 font-semibold mb-1">⚙️ Linh kiện / Công nghệ cốt lõi</div>
+                            <div id="modalCoreTech" class="text-slate-200 leading-snug"></div>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-slate-900/75 border border-white/10">
+                            <div class="text-sky-300 font-semibold mb-1">📐 Kích thước &amp; Năng lượng</div>
+                            <div id="modalSizePower" class="text-slate-200 leading-snug"></div>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-slate-900/75 border border-white/10">
+                            <div class="text-emerald-300 font-semibold mb-1">⚡ Tốc độ xử lý</div>
+                            <div id="modalSpeed" class="text-slate-200 leading-snug"></div>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-slate-900/75 border border-white/10">
+                            <div class="text-rose-300 font-semibold mb-1">💻 Ví dụ &amp; Ngôn ngữ</div>
+                            <div id="modalExamples" class="text-slate-200 leading-snug"></div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-amber-400/10 border border-amber-400/30 text-xs sm:text-sm text-amber-100 leading-relaxed">
+                        <strong class="text-yellow-300">💡 Sự thật thú vị: </strong>
+                        <span id="modalFunFact"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thanh điều hướng giữa các gian trưng bày -->
+            <div id="modalFooterNav" class="flex items-center justify-between gap-3 px-5 sm:px-6 py-3.5 bg-slate-950/80 border-t border-white/10">
+                <button id="prevExhibitBtn" type="button" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold transition cursor-pointer min-h-[40px]">← Gian trước</button>
+                <span id="modalCounterText" class="text-xs text-slate-400 font-medium"></span>
+                <button id="nextExhibitBtn" type="button" class="px-4 py-2 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 text-xs sm:text-sm font-bold transition cursor-pointer min-h-[40px]">Gian tiếp →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================
+         MODAL CÀI ĐẶT GIÁO VIÊN: LINK VIDEO/ẢNH & KẾT NỐI GOOGLE DRIVE
+         ================================================================ -->
+    <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+        <div class="animate-modal-in relative w-full max-w-2xl max-h-[90vh] bg-[#0f1730] border border-yellow-400/40 rounded-3xl shadow-2xl overflow-hidden flex flex-col">
+            <div class="flex items-start justify-between gap-4 px-5 sm:px-6 py-4 bg-slate-950/60 border-b border-white/10">
+                <div>
+                    <h2 id="settingsTitle" class="text-lg sm:text-xl font-bold text-white">⚙️ Cài đặt Giáo viên</h2>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Tùy chỉnh link video/ảnh từng gian và kết nối Google Drive (Google Sheets) nhận điểm học sinh.</p>
+                </div>
+                <button id="closeSettingsBtn" type="button" class="w-10 h-10 rounded-xl bg-white/10 hover:bg-rose-500 text-white flex items-center justify-center transition cursor-pointer shrink-0" aria-label="Đóng cửa sổ cài đặt">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 6 6 18"/>
+                        <path d="m6 6 12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Thanh chuyển tab cài đặt -->
+            <div class="px-5 sm:px-6 pt-3 pb-2 bg-slate-950/40 border-b border-white/10 flex flex-wrap gap-2">
+                <button id="settingsTabDrive" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer">☁️ Google Drive nhận điểm</button>
+                <button id="settingsTabMedia" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer">🎥 Link Video &amp; Ảnh</button>
+            </div>
+
+            <form id="settingsForm" class="overflow-y-auto custom-scrollbar p-5 sm:p-6 space-y-4 flex-1">
+                <!-- Panel 1: Cấu hình Google Drive / Google Sheets qua Apps Script -->
+                <div id="settingsDrivePanel" class="space-y-4">
+                    <div class="p-4 rounded-2xl bg-sky-500/10 border border-sky-400/30 space-y-2 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <span class="font-bold text-sky-300">Hướng dẫn kết nối Google Drive (miễn phí, lưu thành bảng điểm Google Sheets)</span>
+                            <span id="driveConfigStatusBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold"></span>
+                        </div>
+                        <ol class="list-decimal list-inside space-y-1 text-slate-300">
+                            <li>Mở <strong class="text-white">Google Drive</strong> → Tạo mới một file <strong class="text-white">Google Trang tính (Google Sheets)</strong>.</li>
+                            <li>Trong bảng tính, chọn <strong class="text-white">Tiện ích mở rộng → Apps Script</strong>, xóa mã cũ, dán mã mẫu bên dưới và bấm <strong class="text-white">Lưu</strong>.</li>
+                            <li>Bấm <strong class="text-white">Triển khai → Tùy chọn triển khai mới → Loại: Ứng dụng web</strong>, mục <em>Người có quyền truy cập</em> chọn <strong class="text-yellow-300">Bất kỳ ai (Anyone)</strong> → sao chép URL có đuôi <code>/exec</code> dán vào ô dưới đây.</li>
+                        </ol>
+                        <div class="flex flex-wrap gap-2 pt-1">
+                            <button id="copyAppsScriptBtn" type="button" class="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition cursor-pointer">📋 Sao chép mã Google Apps Script</button>
+                            <button id="toggleScriptPreviewBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs transition cursor-pointer">Xem / Ẩn mã mẫu</button>
+                        </div>
+                        <pre id="appsScriptPreviewBox" class="hidden mt-2 p-3 rounded-xl bg-slate-950 border border-white/10 text-[11px] text-emerald-300 overflow-x-auto custom-scrollbar leading-relaxed"></pre>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-slate-900/75 border border-white/10 space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-yellow-300 mb-1" for="driveScriptUrlInput">URL Google Apps Script Web App (tự động ghi điểm vào Google Sheets trên Drive)</label>
+                            <input id="driveScriptUrlInput" type="url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-sm text-white placeholder-slate-500 focus:border-yellow-400 focus:outline-none">
+                            <p class="text-[11px] text-slate-400 mt-1">Gợi ý: Giáo viên cũng có thể dán URL này trực tiếp vào biến <code>DEFAULT_GOOGLE_DRIVE_CONFIG.scriptUrl</code> trong tệp HTML trước khi gửi cho học sinh.</p>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-200 mb-1" for="driveFolderUrlInput">Link thư mục Google Drive nộp file dự phòng (tùy chọn)</label>
+                            <input id="driveFolderUrlInput" type="url" placeholder="https://drive.google.com/drive/folders/..." class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-sm text-white placeholder-slate-500 focus:border-yellow-400 focus:outline-none">
+                            <p class="text-[11px] text-slate-400 mt-1">Hiển thị nút để học sinh tải phiếu CSV và mở thư mục nộp trực tiếp nếu mất kết nối script.</p>
+                        </div>
+                        <label class="flex items-center gap-2.5 text-xs sm:text-sm text-slate-200 cursor-pointer pt-1">
+                            <input id="driveAutoSubmitInput" type="checkbox" class="w-4 h-4 accent-yellow-400 rounded">
+                            <span>Tự động gửi kết quả lên Google Drive ngay khi học sinh hoàn thành bài</span>
+                        </label>
+                        <div class="flex flex-wrap gap-2 pt-2 border-t border-white/10">
+                            <button id="testDriveSendBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-semibold transition cursor-pointer">🧪 Gửi thử 1 dòng kiểm tra</button>
+                            <button id="copyShareLinkBtn" type="button" class="px-3.5 py-2 rounded-xl bg-yellow-400/15 hover:bg-yellow-400/25 border border-yellow-400/40 text-yellow-200 text-xs font-semibold transition cursor-pointer">🔗 Sao chép link lớp học (kèm URL Drive)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Panel 2: Tùy chỉnh link video & ảnh từng gian trưng bày -->
+                <div id="settingsMediaPanel" class="hidden space-y-4">
+                    <div id="settingsFieldsContainer" class="space-y-4"></div>
+                </div>
+            </form>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 px-5 sm:px-6 py-4 bg-slate-950/75 border-t border-white/10">
+                <button id="resetSettingsBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/35 text-rose-200 text-xs sm:text-sm font-semibold transition cursor-pointer">Khôi phục mặc định</button>
+                <div class="flex items-center gap-2">
+                    <button id="cancelSettingsBtn" type="button" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold transition cursor-pointer">Hủy</button>
+                    <button id="saveSettingsBtn" type="submit" form="settingsForm" class="px-5 py-2 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 text-xs sm:text-sm font-bold transition cursor-pointer">Lưu cài đặt</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thông báo nổi (Toast) thay thế cho alert() -->
+    <div id="toastBox" class="fixed bottom-5 right-5 z-[60] hidden items-center gap-2.5 max-w-sm px-4 py-3 rounded-2xl bg-slate-900/95 border border-yellow-400/40 text-slate-100 text-xs sm:text-sm font-medium shadow-2xl backdrop-blur-md">
+        <span id="toastIcon" class="text-base shrink-0"></span>
+        <span id="toastMessage"></span>
+    </div>
+
+    <script>
+        /* =====================================================================
+           1. BỘ HÌNH MINH HỌA SVG CHO THỜI KỲ CƠ KHÍ & 5 THẾ HỆ MÁY TÍNH
+           ===================================================================== */
+        const SVG_ARTWORKS = {
+            0: `
+                <svg viewBox="0 0 320 220" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minh họa thời kỳ cơ khí: Bàn tính cổ, máy Pascaline và cỗ máy Charles Babbage">
+                    <defs>
+                        <linearGradient id="bg0" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#311f13"/>
+                            <stop offset="55%" stop-color="#221712"/>
+                            <stop offset="100%" stop-color="#121424"/>
+                        </linearGradient>
+                        <linearGradient id="brass0" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#fde68a"/>
+                            <stop offset="50%" stop-color="#d97706"/>
+                            <stop offset="100%" stop-color="#78350f"/>
+                        </linearGradient>
+                        <radialGradient id="glow0" cx="56%" cy="46%" r="55%">
+                            <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.38"/>
+                            <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+                        </radialGradient>
+                    </defs>
+                    <rect width="320" height="220" fill="url(#bg0)"/>
+                    <circle cx="178" cy="102" r="95" fill="url(#glow0)"/>
+                    <!-- Bàn tính cổ (Abacus) bên trái -->
+                    <g transform="translate(22, 46)">
+                        <rect x="0" y="0" width="96" height="114" rx="7" fill="#3f2414" stroke="#b45309" stroke-width="3"/>
+                        <rect x="7" y="7" width="82" height="100" rx="4" fill="#1e120a"/>
+                        <rect x="6" y="34" width="84" height="5" fill="#d97706"/>
+                        <line x1="20" y1="8" x2="20" y2="106" stroke="#92400e" stroke-width="2"/>
+                        <line x1="38" y1="8" x2="38" y2="106" stroke="#92400e" stroke-width="2"/>
+                        <line x1="56" y1="8" x2="56" y2="106" stroke="#92400e" stroke-width="2"/>
+                        <line x1="74" y1="8" x2="74" y2="106" stroke="#92400e" stroke-width="2"/>
+                        <ellipse cx="20" cy="17" rx="7" ry="5" fill="url(#brass0)"/>
+                        <ellipse cx="38" cy="27" rx="7" ry="5" fill="url(#brass0)"/>
+                        <ellipse cx="56" cy="17" rx="7" ry="5" fill="url(#brass0)"/>
+                        <ellipse cx="74" cy="27" rx="7" ry="5" fill="url(#brass0)"/>
+                        <ellipse cx="20" cy="48" rx="7" ry="5" fill="#f59e0b"/>
+                        <ellipse cx="20" cy="60" rx="7" ry="5" fill="#f59e0b"/>
+                        <ellipse cx="20" cy="96" rx="7" ry="5" fill="#d97706"/>
+                        <ellipse cx="38" cy="48" rx="7" ry="5" fill="#f59e0b"/>
+                        <ellipse cx="38" cy="84" rx="7" ry="5" fill="#d97706"/>
+                        <ellipse cx="38" cy="96" rx="7" ry="5" fill="#d97706"/>
+                        <ellipse cx="56" cy="72" rx="7" ry="5" fill="#d97706"/>
+                        <ellipse cx="56" cy="84" rx="7" ry="5" fill="#d97706"/>
+                        <ellipse cx="56" cy="96" rx="7" ry="5" fill="#d97706"/>
+                        <ellipse cx="74" cy="48" rx="7" ry="5" fill="#f59e0b"/>
+                        <ellipse cx="74" cy="60" rx="7" ry="5" fill="#f59e0b"/>
+                        <ellipse cx="74" cy="72" rx="7" ry="5" fill="#f59e0b"/>
+                        <text x="48" y="131" text-anchor="middle" fill="#fcd34d" font-size="8.5" font-weight="700" font-family="Inter, sans-serif">BÀN TÍNH</text>
+                    </g>
+                    <!-- Hộp máy tính Pascaline + Bánh răng Babbage bên phải -->
+                    <g transform="translate(132, 34)">
+                        <g transform="translate(116, 48)" opacity="0.9">
+                            <circle cx="0" cy="0" r="34" fill="#92400e" stroke="#fde68a" stroke-width="2" stroke-dasharray="9 6"/>
+                            <circle cx="0" cy="0" r="26" fill="url(#brass0)" stroke="#451a03" stroke-width="1.5"/>
+                            <circle cx="0" cy="0" r="10" fill="#1e120a" stroke="#fde68a" stroke-width="2"/>
+                        </g>
+                        <g fill="url(#brass0)" stroke="#451a03" stroke-width="1">
+                            <rect x="86" y="14" width="12" height="58" rx="2"/>
+                            <rect x="104" y="8" width="12" height="64" rx="2"/>
+                            <rect x="122" y="18" width="12" height="54" rx="2"/>
+                            <rect x="82" y="24" width="56" height="6" rx="1"/>
+                            <rect x="82" y="42" width="56" height="6" rx="1"/>
+                        </g>
+                        <rect x="0" y="68" width="164" height="68" rx="10" fill="#5b341c" stroke="#fbbf24" stroke-width="2.2"/>
+                        <rect x="10" y="77" width="144" height="18" rx="4" fill="#1c140e" stroke="#d97706" stroke-width="1.4"/>
+                        <text x="30" y="90" text-anchor="middle" fill="#fef08a" font-size="11" font-family="Inter, sans-serif" font-weight="800">1</text>
+                        <text x="58" y="90" text-anchor="middle" fill="#fef08a" font-size="11" font-family="Inter, sans-serif" font-weight="800">6</text>
+                        <text x="86" y="90" text-anchor="middle" fill="#fef08a" font-size="11" font-family="Inter, sans-serif" font-weight="800">4</text>
+                        <text x="114" y="90" text-anchor="middle" fill="#fef08a" font-size="11" font-family="Inter, sans-serif" font-weight="800">2</text>
+                        <text x="140" y="90" text-anchor="middle" fill="#fef08a" font-size="11" font-family="Inter, sans-serif" font-weight="800">0</text>
+                        <g>
+                            <circle cx="32" cy="116" r="14" fill="url(#brass0)" stroke="#451a03" stroke-width="1.5"/>
+                            <circle cx="32" cy="116" r="5" fill="#1c140e"/>
+                            <circle cx="67" cy="116" r="14" fill="url(#brass0)" stroke="#451a03" stroke-width="1.5"/>
+                            <circle cx="67" cy="116" r="5" fill="#1c140e"/>
+                            <circle cx="102" cy="116" r="14" fill="url(#brass0)" stroke="#451a03" stroke-width="1.5"/>
+                            <circle cx="102" cy="116" r="5" fill="#1c140e"/>
+                            <circle cx="136" cy="116" r="14" fill="url(#brass0)" stroke="#451a03" stroke-width="1.5"/>
+                            <circle cx="136" cy="116" r="5" fill="#1c140e"/>
+                        </g>
+                        <text x="82" y="152" text-anchor="middle" fill="#fcd34d" font-size="8.5" font-weight="700" font-family="Inter, sans-serif">PASCALINE &amp; BABBAGE</text>
+                    </g>
+                    <text x="160" y="206" text-anchor="middle" fill="#fde68a" font-size="10.5" font-family="Inter, sans-serif" font-weight="700" letter-spacing="1.2">ABACUS • PASCALINE • BABBAGE (TRƯỚC 1945)</text>
+                </svg>`,
+
+            1: `
+                <svg viewBox="0 0 320 220" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minh họa Thế hệ 1: Đèn điện tử chân không và máy ENIAC">
+                    <defs>
+                        <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#2b1215"/>
+                            <stop offset="55%" stop-color="#1d1424"/>
+                            <stop offset="100%" stop-color="#0f172a"/>
+                        </linearGradient>
+                        <radialGradient id="tubeGlow" cx="50%" cy="48%" r="48%">
+                            <stop offset="0%" stop-color="#fb923c" stop-opacity="0.72"/>
+                            <stop offset="55%" stop-color="#ea580c" stop-opacity="0.22"/>
+                            <stop offset="100%" stop-color="#ea580c" stop-opacity="0"/>
+                        </radialGradient>
+                        <linearGradient id="glass1" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/>
+                            <stop offset="40%" stop-color="#fed7aa" stop-opacity="0.1"/>
+                            <stop offset="100%" stop-color="#fb923c" stop-opacity="0.25"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="320" height="220" fill="url(#bg1)"/>
+                    <rect x="20" y="34" width="280" height="128" rx="12" fill="#171726" stroke="#475569" stroke-width="1.5" opacity="0.65"/>
+                    <!-- Các bóng đèn điện tử chân không phát sáng -->
+                    <g transform="translate(88, 36)">
+                        <circle cx="0" cy="60" r="40" fill="url(#tubeGlow)"/>
+                        <rect x="-18" y="18" width="36" height="82" rx="18" fill="url(#glass1)" stroke="#fdba74" stroke-width="1.6"/>
+                        <rect x="-9" y="42" width="18" height="32" rx="2" fill="#334155" stroke="#94a3b8" stroke-width="1"/>
+                        <line x1="-5" y1="48" x2="5" y2="54" stroke="#facc15" stroke-width="2"/>
+                        <line x1="5" y1="54" x2="-5" y2="62" stroke="#fb923c" stroke-width="2"/>
+                        <line x1="-5" y1="62" x2="5" y2="68" stroke="#facc15" stroke-width="2"/>
+                        <rect x="-22" y="96" width="44" height="20" rx="4" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+                        <rect x="-15" y="116" width="4" height="10" rx="1" fill="#eab308"/>
+                        <rect x="-2" y="116" width="4" height="10" rx="1" fill="#eab308"/>
+                        <rect x="11" y="116" width="4" height="10" rx="1" fill="#eab308"/>
+                    </g>
+                    <g transform="translate(160, 26)">
+                        <circle cx="0" cy="66" r="52" fill="url(#tubeGlow)"/>
+                        <rect x="-22" y="16" width="44" height="96" rx="22" fill="url(#glass1)" stroke="#fde047" stroke-width="2"/>
+                        <rect x="-11" y="42" width="22" height="38" rx="3" fill="#334155" stroke="#cbd5e1" stroke-width="1.2"/>
+                        <line x1="-6" y1="50" x2="6" y2="58" stroke="#fef08a" stroke-width="2.5"/>
+                        <line x1="6" y1="58" x2="-6" y2="66" stroke="#fb923c" stroke-width="2.5"/>
+                        <line x1="-6" y1="66" x2="6" y2="74" stroke="#fef08a" stroke-width="2.5"/>
+                        <rect x="-26" y="108" width="52" height="22" rx="4" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5"/>
+                        <rect x="-18" y="130" width="5" height="11" rx="1" fill="#facc15"/>
+                        <rect x="-2.5" y="130" width="5" height="11" rx="1" fill="#facc15"/>
+                        <rect x="13" y="130" width="5" height="11" rx="1" fill="#facc15"/>
+                    </g>
+                    <g transform="translate(232, 36)">
+                        <circle cx="0" cy="60" r="40" fill="url(#tubeGlow)"/>
+                        <rect x="-18" y="18" width="36" height="82" rx="18" fill="url(#glass1)" stroke="#fdba74" stroke-width="1.6"/>
+                        <rect x="-9" y="42" width="18" height="32" rx="2" fill="#334155" stroke="#94a3b8" stroke-width="1"/>
+                        <line x1="-5" y1="48" x2="5" y2="54" stroke="#facc15" stroke-width="2"/>
+                        <line x1="5" y1="54" x2="-5" y2="62" stroke="#fb923c" stroke-width="2"/>
+                        <line x1="-5" y1="62" x2="5" y2="68" stroke="#facc15" stroke-width="2"/>
+                        <rect x="-22" y="96" width="44" height="20" rx="4" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+                        <rect x="-15" y="116" width="4" height="10" rx="1" fill="#eab308"/>
+                        <rect x="-2" y="116" width="4" height="10" rx="1" fill="#eab308"/>
+                        <rect x="11" y="116" width="4" height="10" rx="1" fill="#eab308"/>
+                    </g>
+                    <!-- Đèn báo bảng điều khiển -->
+                    <circle cx="38" cy="52" r="3" fill="#fb923c"/>
+                    <circle cx="38" cy="68" r="3" fill="#facc15"/>
+                    <circle cx="38" cy="84" r="3" fill="#38bdf8" opacity="0.7"/>
+                    <circle cx="282" cy="52" r="3" fill="#facc15"/>
+                    <circle cx="282" cy="68" r="3" fill="#ef4444"/>
+                    <circle cx="282" cy="84" r="3" fill="#fb923c"/>
+                    <text x="160" y="206" text-anchor="middle" fill="#fdba74" font-size="10.5" font-family="Inter, sans-serif" font-weight="700" letter-spacing="1.2">ENIAC • ĐÈN ĐIỆN TỬ (1945–1955)</text>
+                </svg>`,
+
+            2: `
+                <svg viewBox="0 0 320 220" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minh họa Thế hệ 2: Bóng bán dẫn Transistor">
+                    <defs>
+                        <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#0a2926"/>
+                            <stop offset="55%" stop-color="#0e2033"/>
+                            <stop offset="100%" stop-color="#091322"/>
+                        </linearGradient>
+                        <radialGradient id="glow2" cx="50%" cy="46%" r="50%">
+                            <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.35"/>
+                            <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0"/>
+                        </radialGradient>
+                        <linearGradient id="metal2" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#e2e8f0"/>
+                            <stop offset="50%" stop-color="#64748b"/>
+                            <stop offset="100%" stop-color="#1e293b"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="320" height="220" fill="url(#bg2)"/>
+                    <circle cx="160" cy="98" r="95" fill="url(#glow2)"/>
+                    <!-- Đường mạch in PCB nền -->
+                    <g stroke="#14b8a6" stroke-width="2" fill="none" opacity="0.35">
+                        <path d="M20 70 H92 L110 88 H140"/>
+                        <path d="M300 70 H228 L210 88 H180"/>
+                        <path d="M40 135 H108 L124 120"/>
+                        <path d="M280 135 H212 L196 120"/>
+                        <circle cx="20" cy="70" r="4" fill="#2dd4bf"/>
+                        <circle cx="300" cy="70" r="4" fill="#2dd4bf"/>
+                        <circle cx="40" cy="135" r="4" fill="#2dd4bf"/>
+                        <circle cx="280" cy="135" r="4" fill="#2dd4bf"/>
+                    </g>
+                    <!-- Transistor chính giữa cỡ lớn -->
+                    <g transform="translate(160, 86)">
+                        <rect x="-38" y="-42" width="76" height="58" rx="32" fill="#0f172a" stroke="#2dd4bf" stroke-width="2.5"/>
+                        <path d="M-38 -12 H38 V10 Q38 20 0 20 Q-38 20 -38 10 Z" fill="url(#metal2)" opacity="0.85"/>
+                        <circle cx="0" cy="-18" r="14" fill="#0f172a" stroke="#5eead4" stroke-width="1.6"/>
+                        <text x="0" y="-14" text-anchor="middle" fill="#99f6e4" font-size="9" font-weight="800" font-family="Inter, sans-serif">NPN</text>
+                        <!-- 3 chân dẫn C-B-E -->
+                        <rect x="-24" y="20" width="6" height="56" rx="2" fill="#cbd5e1"/>
+                        <rect x="-3" y="20" width="6" height="62" rx="2" fill="#facc15"/>
+                        <rect x="18" y="20" width="6" height="56" rx="2" fill="#cbd5e1"/>
+                        <text x="-21" y="90" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-weight="700" font-family="Inter, sans-serif">C</text>
+                        <text x="0" y="94" text-anchor="middle" fill="#fde047" font-size="9.5" font-weight="700" font-family="Inter, sans-serif">B</text>
+                        <text x="21" y="90" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-weight="700" font-family="Inter, sans-serif">E</text>
+                    </g>
+                    <!-- Hai transistor nhỏ hai bên -->
+                    <g transform="translate(76, 108) scale(0.58)" opacity="0.85">
+                        <rect x="-32" y="-34" width="64" height="48" rx="24" fill="#0f172a" stroke="#5eead4" stroke-width="2.5"/>
+                        <rect x="-18" y="14" width="5" height="44" rx="2" fill="#94a3b8"/>
+                        <rect x="-2.5" y="14" width="5" height="48" rx="2" fill="#fde047"/>
+                        <rect x="13" y="14" width="5" height="44" rx="2" fill="#94a3b8"/>
+                    </g>
+                    <g transform="translate(244, 108) scale(0.58)" opacity="0.85">
+                        <rect x="-32" y="-34" width="64" height="48" rx="24" fill="#0f172a" stroke="#5eead4" stroke-width="2.5"/>
+                        <rect x="-18" y="14" width="5" height="44" rx="2" fill="#94a3b8"/>
+                        <rect x="-2.5" y="14" width="5" height="48" rx="2" fill="#fde047"/>
+                        <rect x="13" y="14" width="5" height="44" rx="2" fill="#94a3b8"/>
+                    </g>
+                    <text x="160" y="206" text-anchor="middle" fill="#5eead4" font-size="10.5" font-family="Inter, sans-serif" font-weight="700" letter-spacing="1.2">TRANSISTOR • BÁN DẪN (1955–1965)</text>
+                </svg>`,
+
+            3: `
+                <svg viewBox="0 0 320 220" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minh họa Thế hệ 3: Mạch tích hợp IC">
+                    <defs>
+                        <linearGradient id="bg3" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#1e1b4b"/>
+                            <stop offset="55%" stop-color="#172554"/>
+                            <stop offset="100%" stop-color="#0f172a"/>
+                        </linearGradient>
+                        <radialGradient id="glow3" cx="50%" cy="48%" r="48%">
+                            <stop offset="0%" stop-color="#818cf8" stop-opacity="0.45"/>
+                            <stop offset="100%" stop-color="#818cf8" stop-opacity="0"/>
+                        </radialGradient>
+                    </defs>
+                    <rect width="320" height="220" fill="url(#bg3)"/>
+                    <circle cx="160" cy="100" r="95" fill="url(#glow3)"/>
+                    <!-- Lưới mạch silicon -->
+                    <g stroke="#6366f1" stroke-width="1.6" opacity="0.45" fill="none">
+                        <path d="M16 64 H82 L94 76 H112"/>
+                        <path d="M16 100 H112"/>
+                        <path d="M16 136 H82 L94 124 H112"/>
+                        <path d="M304 64 H238 L226 76 H208"/>
+                        <path d="M304 100 H208"/>
+                        <path d="M304 136 H238 L226 124 H208"/>
+                        <path d="M132 16 V54"/>
+                        <path d="M160 16 V54"/>
+                        <path d="M188 16 V54"/>
+                        <path d="M132 184 V146"/>
+                        <path d="M160 184 V146"/>
+                        <path d="M188 184 V146"/>
+                    </g>
+                    <!-- Các chân đồng vàng hai bên con chip DIP -->
+                    <g fill="#fbbf24">
+                        <rect x="92" y="64" width="22" height="7" rx="2"/>
+                        <rect x="92" y="80" width="22" height="7" rx="2"/>
+                        <rect x="92" y="96" width="22" height="7" rx="2"/>
+                        <rect x="92" y="112" width="22" height="7" rx="2"/>
+                        <rect x="92" y="128" width="22" height="7" rx="2"/>
+                        <rect x="206" y="64" width="22" height="7" rx="2"/>
+                        <rect x="206" y="80" width="22" height="7" rx="2"/>
+                        <rect x="206" y="96" width="22" height="7" rx="2"/>
+                        <rect x="206" y="112" width="22" height="7" rx="2"/>
+                        <rect x="206" y="128" width="22" height="7" rx="2"/>
+                    </g>
+                    <!-- Thân vi mạch IC -->
+                    <rect x="112" y="50" width="96" height="100" rx="12" fill="#0f172a" stroke="#a5b4fc" stroke-width="2.4"/>
+                    <rect x="128" y="66" width="64" height="68" rx="6" fill="#1e1b4b" stroke="#6366f1" stroke-width="1.5"/>
+                    <!-- Đường dẫn vi mô bên trong đế IC -->
+                    <g stroke="#38bdf8" stroke-width="1.4" opacity="0.85">
+                        <line x1="138" y1="80" x2="182" y2="80"/>
+                        <line x1="138" y1="92" x2="162" y2="92"/>
+                        <line x1="138" y1="108" x2="182" y2="108"/>
+                        <line x1="138" y1="120" x2="170" y2="120"/>
+                        <rect x="150" y="86" width="20" height="28" rx="2" fill="#312e81" stroke="#facc15" stroke-width="1.5"/>
+                    </g>
+                    <text x="160" y="104" text-anchor="middle" fill="#fde047" font-size="10" font-weight="800" font-family="Inter, sans-serif">IC</text>
+                    <circle cx="122" cy="60" r="3" fill="#c7d2fe"/>
+                    <text x="160" y="206" text-anchor="middle" fill="#a5b4fc" font-size="10.5" font-family="Inter, sans-serif" font-weight="700" letter-spacing="1.2">MẠCH TÍCH HỢP IC (1965–1974)</text>
+                </svg>`,
+
+            4: `
+                <svg viewBox="0 0 320 220" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minh họa Thế hệ 4: Bộ vi xử lý CPU và máy tính cá nhân">
+                    <defs>
+                        <linearGradient id="bg4" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#0c2544"/>
+                            <stop offset="55%" stop-color="#0f172a"/>
+                            <stop offset="100%" stop-color="#172554"/>
+                        </linearGradient>
+                        <radialGradient id="glow4" cx="50%" cy="46%" r="55%">
+                            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.38"/>
+                            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+                        </radialGradient>
+                        <linearGradient id="screen4" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#0284c7"/>
+                            <stop offset="100%" stop-color="#0f172a"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="320" height="220" fill="url(#bg4)"/>
+                    <circle cx="160" cy="98" r="102" fill="url(#glow4)"/>
+                    <!-- Màn hình máy tính cá nhân PC bên trái -->
+                    <g transform="translate(36, 46)">
+                        <rect x="0" y="0" width="136" height="92" rx="10" fill="#1e293b" stroke="#7dd3fc" stroke-width="2"/>
+                        <rect x="8" y="8" width="120" height="72" rx="5" fill="url(#screen4)"/>
+                        <!-- Dòng mã lệnh hiển thị trên màn hình -->
+                        <line x1="18" y1="24" x2="72" y2="24" stroke="#7dd3fc" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="18" y1="36" x2="104" y2="36" stroke="#fde047" stroke-width="2.5" stroke-linecap="round"/>
+                        <line x1="18" y1="48" x2="88" y2="48" stroke="#bae6fd" stroke-width="2.5" stroke-linecap="round"/>
+                        <line x1="18" y1="60" x2="58" y2="60" stroke="#34d399" stroke-width="2.5" stroke-linecap="round"/>
+                        <!-- Chân đế & bàn phím -->
+                        <rect x="56" y="92" width="24" height="16" fill="#475569"/>
+                        <rect x="34" y="108" width="68" height="7" rx="3" fill="#64748b"/>
+                        <rect x="12" y="122" width="112" height="12" rx="4" fill="#334155" stroke="#94a3b8" stroke-width="1"/>
+                    </g>
+                    <!-- Chip Vi xử lý CPU hiện đại bên phải -->
+                    <g transform="translate(230, 102)">
+                        <g fill="#facc15">
+                            <rect x="-34" y="-50" width="6" height="10" rx="1"/>
+                            <rect x="-18" y="-50" width="6" height="10" rx="1"/>
+                            <rect x="-2" y="-50" width="6" height="10" rx="1"/>
+                            <rect x="14" y="-50" width="6" height="10" rx="1"/>
+                            <rect x="30" y="-50" width="6" height="10" rx="1"/>
+                            <rect x="-34" y="40" width="6" height="10" rx="1"/>
+                            <rect x="-18" y="40" width="6" height="10" rx="1"/>
+                            <rect x="-2" y="40" width="6" height="10" rx="1"/>
+                            <rect x="14" y="40" width="6" height="10" rx="1"/>
+                            <rect x="30" y="40" width="6" height="10" rx="1"/>
+                            <rect x="-50" y="-34" width="10" height="6" rx="1"/>
+                            <rect x="-50" y="-18" width="10" height="6" rx="1"/>
+                            <rect x="-50" y="-2" width="10" height="6" rx="1"/>
+                            <rect x="-50" y="14" width="10" height="6" rx="1"/>
+                            <rect x="-50" y="30" width="10" height="6" rx="1"/>
+                            <rect x="40" y="-34" width="10" height="6" rx="1"/>
+                            <rect x="40" y="-18" width="10" height="6" rx="1"/>
+                            <rect x="40" y="-2" width="10" height="6" rx="1"/>
+                            <rect x="40" y="14" width="10" height="6" rx="1"/>
+                            <rect x="40" y="30" width="10" height="6" rx="1"/>
+                        </g>
+                        <rect x="-42" y="-42" width="84" height="84" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="2.6"/>
+                        <rect x="-28" y="-28" width="56" height="56" rx="6" fill="#0c4a6e" stroke="#7dd3fc" stroke-width="1.5"/>
+                        <text x="0" y="2" text-anchor="middle" fill="#e0f2fe" font-size="15" font-weight="800" font-family="Inter, sans-serif">CPU</text>
+                        <text x="0" y="17" text-anchor="middle" fill="#fde047" font-size="7.5" font-weight="700" font-family="Inter, sans-serif">4004 → GHz</text>
+                    </g>
+                    <text x="160" y="206" text-anchor="middle" fill="#7dd3fc" font-size="10.5" font-family="Inter, sans-serif" font-weight="700" letter-spacing="1.2">VI XỬ LÝ &amp; MÁY TÍNH CÁ NHÂN (1974–NAY)</text>
+                </svg>`,
+
+            5: `
+                <svg viewBox="0 0 320 220" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minh họa Thế hệ 5: Trí tuệ nhân tạo AI và mạng nơ-ron">
+                    <defs>
+                        <linearGradient id="bg5" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#2e1042"/>
+                            <stop offset="50%" stop-color="#19163a"/>
+                            <stop offset="100%" stop-color="#0b1e38"/>
+                        </linearGradient>
+                        <radialGradient id="glow5" cx="50%" cy="46%" r="52%">
+                            <stop offset="0%" stop-color="#f472b6" stop-opacity="0.45"/>
+                            <stop offset="60%" stop-color="#a855f7" stop-opacity="0.22"/>
+                            <stop offset="100%" stop-color="#a855f7" stop-opacity="0"/>
+                        </radialGradient>
+                        <linearGradient id="aiStroke" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#f9a8d4"/>
+                            <stop offset="50%" stop-color="#c084fc"/>
+                            <stop offset="100%" stop-color="#38bdf8"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="320" height="220" fill="url(#bg5)"/>
+                    <circle cx="160" cy="96" r="102" fill="url(#glow5)"/>
+                    <!-- Vòng quỹ đạo lượng tử -->
+                    <ellipse cx="160" cy="98" rx="92" ry="34" fill="none" stroke="url(#aiStroke)" stroke-width="1.4" opacity="0.45" transform="rotate(-14 160 98)"/>
+                    <ellipse cx="160" cy="98" rx="92" ry="34" fill="none" stroke="url(#aiStroke)" stroke-width="1.4" opacity="0.35" transform="rotate(14 160 98)"/>
+                    <!-- Mạng nơ-ron nhân tạo -->
+                    <g stroke="url(#aiStroke)" stroke-width="1.6" opacity="0.72">
+                        <line x1="78" y1="62" x2="160" y2="48"/>
+                        <line x1="78" y1="62" x2="160" y2="98"/>
+                        <line x1="78" y1="98" x2="160" y2="48"/>
+                        <line x1="78" y1="98" x2="160" y2="98"/>
+                        <line x1="78" y1="98" x2="160" y2="148"/>
+                        <line x1="78" y1="134" x2="160" y2="98"/>
+                        <line x1="78" y1="134" x2="160" y2="148"/>
+                        <line x1="160" y1="48" x2="242" y2="62"/>
+                        <line x1="160" y1="48" x2="242" y2="98"/>
+                        <line x1="160" y1="98" x2="242" y2="62"/>
+                        <line x1="160" y1="98" x2="242" y2="98"/>
+                        <line x1="160" y1="98" x2="242" y2="134"/>
+                        <line x1="160" y1="148" x2="242" y2="98"/>
+                        <line x1="160" y1="148" x2="242" y2="134"/>
+                    </g>
+                    <!-- Nút đầu vào -->
+                    <circle cx="78" cy="62" r="8" fill="#f472b6" stroke="#fdf2f8" stroke-width="2"/>
+                    <circle cx="78" cy="98" r="8" fill="#c084fc" stroke="#faf5ff" stroke-width="2"/>
+                    <circle cx="78" cy="134" r="8" fill="#38bdf8" stroke="#f0f9ff" stroke-width="2"/>
+                    <!-- Nút đầu ra -->
+                    <circle cx="242" cy="62" r="8" fill="#38bdf8" stroke="#f0f9ff" stroke-width="2"/>
+                    <circle cx="242" cy="98" r="8" fill="#f472b6" stroke="#fdf2f8" stroke-width="2"/>
+                    <circle cx="242" cy="134" r="8" fill="#c084fc" stroke="#faf5ff" stroke-width="2"/>
+                    <!-- Nút ẩn trên/dưới -->
+                    <circle cx="160" cy="48" r="10" fill="#1e1b4b" stroke="#f9a8d4" stroke-width="2.2"/>
+                    <circle cx="160" cy="148" r="10" fill="#1e1b4b" stroke="#7dd3fc" stroke-width="2.2"/>
+                    <!-- Lõi trung tâm AI -->
+                    <circle cx="160" cy="98" r="24" fill="#1e1038" stroke="url(#aiStroke)" stroke-width="3"/>
+                    <text x="160" y="104" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="800" font-family="Inter, sans-serif">AI</text>
+                    <text x="160" y="206" text-anchor="middle" fill="#f9a8d4" font-size="10.5" font-family="Inter, sans-serif" font-weight="700" letter-spacing="1.2">TRÍ TUỆ NHÂN TẠO &amp; SIÊU MÁY TÍNH</text>
+                </svg>`
+        };
+
+        /* =====================================================================
+           2. CẤU HÌNH GOOGLE DRIVE & DỮ LIỆU 6 CỘT MỐC LỊCH SỬ (ĐÃ XÁC MINH YOUTUBE)
+           ===================================================================== */
+        // Giáo viên có thể dán URL Google Apps Script Web App trực tiếp vào đây trước khi gửi file cho học sinh
+        const DEFAULT_GOOGLE_DRIVE_CONFIG = {
+            scriptUrl: '',
+            folderUrl: '',
+            autoSubmit: true
+        };
+
+        const APPS_SCRIPT_TEMPLATE = `function doPost(e) {
+  try {
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow([
+        'Thời gian nộp',
+        'Họ và tên',
+        'Lớp',
+        'STT / Mã HS',
+        'Số câu đúng',
+        'Tổng số câu',
+        'Điểm thang 10',
+        'Tỉ lệ (%)',
+        'Số gian đã xem',
+        'Chi tiết từng câu'
+      ]);
+    }
+    var data = JSON.parse(e.postData.contents);
+    sheet.appendRow([
+      data.timestamp || new Date().toLocaleString('vi-VN'),
+      data.studentName || '',
+      data.className || '',
+      data.studentCode || '',
+      data.score,
+      data.total,
+      data.grade10,
+      data.percent + '%',
+      data.visitedExhibits,
+      data.answerSummary || ''
+    ]);
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: 'ok' }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: 'error', message: String(err) }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}`;
+
+        const OVERVIEW_VIDEO = {
+            title: 'Tất cả thế hệ máy tính trong 4 phút',
+            youtubeId: 'e9qcO1moqm0',
+            channel: 'Anh Chàng Giải Thích',
+            duration: '4:41'
+        };
+
+        const DEFAULT_EXHIBITS = [
+            {
+                id: 0,
+                shortTitle: '0. Máy tính cơ khí',
+                fullTitle: 'Thời kỳ cơ khí: Bàn tính, Pascaline & Charles Babbage',
+                period: 'Trước 1945',
+                milestoneYear: '1642–1837',
+                milestoneLabel: 'Bàn tính • Pascaline • Babbage',
+                milestoneSummary: 'Khởi đầu từ bàn tính cổ giúp tính toán thủ công, đến năm 1642 Blaise Pascal chế tạo máy tính cơ học Pascaline bằng bánh răng. Thế kỷ 19, Charles Babbage thiết kế máy tính sai phân & phân tích — tiền thân của máy tính lập trình hiện đại.',
+                badge: 'Cơ khí',
+                accentColor: 'text-orange-300',
+                borderGlow: 'hover:border-amber-400/70',
+                coreTech: 'Hạt gảy thủ công (bàn tính), hệ thống bánh răng quay số và thẻ đục lỗ cơ khí.',
+                sizePower: 'Cỡ nhỏ để bàn (bàn tính, Pascaline) tới cỗ máy đồng đồ sộ chạy tay quay / hơi nước (Babbage).',
+                speed: 'Phụ thuộc thao tác tay của con người; chỉ vài phép tính mỗi phút.',
+                examples: 'Bàn tính cổ (Abacus), Pascaline (1642), Máy tính sai phân & phân tích của Babbage.',
+                language: 'Chưa có phần mềm điện tử; ý tưởng lập trình bằng thẻ đục lỗ (Ada Lovelace).',
+                description: 'Trước khi có máy tính điện tử, con người đã sáng tạo ra nhiều công cụ tính toán tuyệt vời: bàn tính cổ (khoảng hàng nghìn năm trước), máy cộng trừ cơ khí Pascaline do Blaise Pascal chế tạo khi mới 18–19 tuổi, và đặc biệt là thiết kế Máy phân tích (Analytical Engine) của Charles Babbage chứa đủ ý tưởng về bộ nhớ, bộ xử lý và lập trình.',
+                funFact: 'Ada Lovelace — cộng sự của Charles Babbage — được tôn vinh là lập trình viên đầu tiên trong lịch sử nhân loại khi viết thuật toán đầu tiên cho Máy phân tích từ thế kỷ 19!',
+                videoTitle: 'Máy tính cơ học Pascaline || Bài 1. Tin 8 KNTT',
+                videoChannel: 'Tin Học THCS',
+                videoDuration: '2:05',
+                youtubeUrl: 'https://www.youtube.com/watch?v=PiLMeoXPqKg',
+                imageUrl: '',
+                extraVideos: [
+                    {
+                        label: 'Pascaline (2:05)',
+                        isMain: true,
+                        title: 'Máy tính cơ học Pascaline || Bài 1. Tin 8 KNTT',
+                        channel: 'Tin Học THCS',
+                        duration: '2:05'
+                    },
+                    {
+                        label: 'Bàn tính & Lược sử (5:17)',
+                        youtubeUrl: 'https://www.youtube.com/watch?v=jTeb6Ehn1nU',
+                        title: '[TIN HỌC LỚP 8] Từ Bàn Tính Đến ChatGPT - Lược sử công cụ tính toán',
+                        channel: 'TinhGonIT',
+                        duration: '5:17'
+                    },
+                    {
+                        label: 'Charles Babbage (12:47)',
+                        youtubeUrl: 'https://www.youtube.com/watch?v=3hWe0Bz9cOg',
+                        title: 'Charles Babbage - Cha Đẻ Máy Tính Hiện Đại Và Giấc Mơ Khoa Học Còn Dang Dở',
+                        channel: 'Người Nổi Tiếng',
+                        duration: '12:47'
+                    }
+                ]
+            },
+            {
+                id: 1,
+                shortTitle: '1. Đèn điện tử',
+                fullTitle: 'Thế hệ 1: Đèn điện tử chân không',
+                period: '1945–1955',
+                milestoneYear: '1945–1955',
+                milestoneLabel: 'ENIAC • Đèn điện tử',
+                milestoneSummary: 'Những cỗ máy tính điện tử đầu tiên ra đời bằng hàng chục nghìn bóng đèn điện tử chân không, kích thước lớn bằng cả căn phòng và tiêu thụ lượng điện năng khổng lồ.',
+                badge: 'Thế hệ 1',
+                accentColor: 'text-amber-300',
+                borderGlow: 'hover:border-orange-400/70',
+                coreTech: 'Đèn điện tử chân không (Vacuum Tube) và trống từ để lưu trữ.',
+                sizePower: 'Rất cồng kềnh, nặng hàng chục tấn (ENIAC nặng ~30 tấn), tỏa nhiệt lớn, tốn điện.',
+                speed: 'Vài nghìn phép tính mỗi giây (~5.000 phép cộng/giây).',
+                examples: 'ENIAC, EDVAC, UNIVAC I.',
+                language: 'Ngôn ngữ máy (mã nhị phân 0 và 1), nhập bằng thẻ đục lỗ/công tắc.',
+                description: 'Thế hệ máy tính điện tử đầu tiên đánh dấu bước ngoặt lịch sử từ tính toán cơ khí sang điện tử. Dù kích thước chiếm trọn một hội trường và thường xuyên phải thay bóng đèn bị cháy, những cỗ máy này đã giúp thực hiện các bài toán khoa học và kỹ thuật vượt sức con người.',
+                funFact: 'ENIAC sử dụng gần 18.000 bóng đèn điện tử chân không và tiêu tốn lượng điện tương đương hàng trăm hộ gia đình cùng lúc!',
+                videoTitle: 'Chiếc Máy Tính Điện Tử Đầu Tiên Trông Ra Sao? Nó Làm Được Gì?',
+                videoChannel: 'TOP NÈ',
+                videoDuration: '2:15',
+                youtubeUrl: 'https://www.youtube.com/watch?v=jjL0RwIO8u8',
+                imageUrl: '',
+                extraVideos: [
+                    {
+                        label: 'Tổng quan ENIAC (2:15)',
+                        isMain: true,
+                        title: 'Chiếc Máy Tính Điện Tử Đầu Tiên Trông Ra Sao? Nó Làm Được Gì?',
+                        channel: 'TOP NÈ',
+                        duration: '2:15'
+                    },
+                    {
+                        label: 'Vì sao to như căn nhà? (10:11)',
+                        youtubeUrl: 'https://www.youtube.com/watch?v=RTCC_9CI6fY',
+                        title: 'Vì sao máy tính ngày xưa to như cái nhà?',
+                        channel: 'BLV Hải Thanh Plus',
+                        duration: '10:11'
+                    }
+                ]
+            },
+            {
+                id: 2,
+                shortTitle: '2. Bóng bán dẫn',
+                fullTitle: 'Thế hệ 2: Bóng bán dẫn (Transistor)',
+                period: '1955–1965',
+                milestoneYear: '1955–1965',
+                milestoneLabel: 'Transistor nhỏ gọn',
+                milestoneSummary: 'Bóng bán dẫn thay thế đèn điện tử giúp máy tính thu nhỏ đáng kể, chạy nhanh hơn, ít tỏa nhiệt hơn, bền hơn và tiết kiệm điện năng rõ rệt.',
+                badge: 'Thế hệ 2',
+                accentColor: 'text-teal-300',
+                borderGlow: 'hover:border-teal-400/70',
+                coreTech: 'Bóng bán dẫn (Transistor) và bộ nhớ lõi từ (Magnetic Core).',
+                sizePower: 'Thu gọn xuống còn cỡ tủ lớn, ít nóng hơn và độ tin cậy cao hơn thế hệ 1.',
+                speed: 'Hàng chục nghìn đến hàng trăm nghìn phép tính mỗi giây.',
+                examples: 'IBM 7090, IBM 1401, UNIVAC 1107.',
+                language: 'Hợp ngữ (Assembly) và ngôn ngữ bậc cao đầu tiên (FORTRAN, COBOL).',
+                description: 'Phát minh Transistor (bóng bán dẫn) đã tạo nên cuộc cách mạng điện tử thực sự. Một bóng bán dẫn nhỏ bằng hạt đậu có thể làm việc tương đương một bóng đèn chân không cồng kềnh nhưng bền hơn và tiêu thụ năng lượng ít hơn hàng chục lần.',
+                funFact: 'Bộ ba nhà khoa học phát minh ra Transistor tại Phòng thí nghiệm Bell (Bardeen, Brattain và Shockley) đã được trao giải Nobel Vật lý năm 1956.',
+                videoTitle: 'Transistor hoạt động như thế nào? | Tri thức nhân loại',
+                videoChannel: 'Tri Thức Nhân Loại',
+                videoDuration: '11:48',
+                youtubeUrl: 'https://www.youtube.com/watch?v=5M6wclkmJ28',
+                imageUrl: '',
+                extraVideos: [
+                    {
+                        label: 'Nguyên lý Transistor (11:48)',
+                        isMain: true,
+                        title: 'Transistor hoạt động như thế nào? | Tri thức nhân loại',
+                        channel: 'Tri Thức Nhân Loại',
+                        duration: '11:48'
+                    },
+                    {
+                        label: 'Lịch sử phát minh (14:32)',
+                        youtubeUrl: 'https://www.youtube.com/watch?v=EdStCGDekKM',
+                        title: 'Phát Minh Transistor - Tiền Đề Cho Cuộc Cách Mạng Công Nghệ Hiện Đại',
+                        channel: 'Người Nổi Tiếng',
+                        duration: '14:32'
+                    }
+                ]
+            },
+            {
+                id: 3,
+                shortTitle: '3. Mạch tích hợp IC',
+                fullTitle: 'Thế hệ 3: Mạch tích hợp (IC)',
+                period: '1965–1974',
+                milestoneYear: '1965–1974',
+                milestoneLabel: 'Vi mạch tích hợp IC',
+                milestoneSummary: 'Hàng trăm đến hàng nghìn bóng bán dẫn được thu nhỏ trên một phiến silicon nhỏ xíu (IC). Máy tính bắt đầu có hệ điều hành, bàn phím và màn hình.',
+                badge: 'Thế hệ 3',
+                accentColor: 'text-indigo-300',
+                borderGlow: 'hover:border-indigo-400/70',
+                coreTech: 'Mạch tích hợp (IC – Integrated Circuit) trên đế bán dẫn silicon.',
+                sizePower: 'Gọn nhẹ hơn nhiều (cỡ bàn làm việc / tủ nhỏ), giá thành bắt đầu dễ tiếp cận.',
+                speed: 'Hàng triệu phép tính mỗi giây (MIPS).',
+                examples: 'IBM System/360, PDP-8, PDP-11.',
+                language: 'Ngôn ngữ bậc cao phổ biến (BASIC, Pascal), xuất hiện hệ điều hành đa nhiệm.',
+                description: 'Nhờ công nghệ mạch tích hợp (IC), người ta không còn phải hàn thủ công từng linh kiện rời rạc. Điều này giúp tăng tốc độ truyền tín hiệu, giảm mạnh hỏng hóc và mở đường cho máy tính mini trong trường học, doanh nghiệp.',
+                funFact: 'Ý tưởng ghép nhiều linh kiện điện tử trên một mảnh silicon duy nhất được đề xuất độc lập bởi Jack Kilby và Robert Noyce vào cuối thập niên 1950.',
+                videoTitle: 'Chip bán dẫn được sản xuất như thế nào?',
+                videoChannel: 'Người Thành Công',
+                videoDuration: '10:20',
+                youtubeUrl: 'https://www.youtube.com/watch?v=FG2wpxtPSUY',
+                imageUrl: ''
+            },
+            {
+                id: 4,
+                shortTitle: '4. Vi xử lý & PC',
+                fullTitle: 'Thế hệ 4: Bộ vi xử lý & Máy tính cá nhân',
+                period: '1974–Nay',
+                milestoneYear: '1974–Nay',
+                milestoneLabel: 'CPU • PC • Internet',
+                milestoneSummary: 'Hàng triệu đến hàng tỉ bóng bán dẫn tích hợp vào một chip vi xử lý (CPU) duy nhất. Máy tính cá nhân (PC), laptop, điện thoại thông minh và Internet bùng nổ.',
+                badge: 'Thế hệ 4',
+                accentColor: 'text-sky-300',
+                borderGlow: 'hover:border-sky-400/70',
+                coreTech: 'Vi mạch tích hợp cỡ lớn / cực lớn (LSI, VLSI) và Bộ vi xử lý (CPU).',
+                sizePower: 'Rất nhỏ gọn: để bàn, xách tay, bỏ túi (smartphone), tiết kiệm điện.',
+                speed: 'Hàng tỉ phép tính mỗi giây (tốc độ xung nhịp hàng GHz).',
+                examples: 'Altair 8800, Apple II, IBM PC, laptop & điện thoại thông minh hiện đại.',
+                language: 'C, C++, Java, Python, JavaScript; giao diện đồ họa (GUI) thân thiện.',
+                description: 'Kể từ khi Intel ra mắt bộ vi xử lý thương mại đầu tiên (Intel 4004, năm 1971), toàn bộ "bộ não" máy tính đã nằm gọn trên một con chip nhỏ hơn móng tay. Máy tính trở thành công cụ học tập, làm việc và kết nối Internet thiết yếu của hàng tỉ người.',
+                funFact: 'Một chiếc điện thoại thông minh phổ thông ngày nay mạnh gấp hàng triệu lần máy tính dẫn đường đã đưa tàu Apollo 11 lên Mặt Trăng năm 1969!',
+                videoTitle: 'Vi xử lý Intel 4004 - Khởi nguyên kỷ nguyên CPU',
+                videoChannel: 'Phát minh đỉnh cao',
+                videoDuration: '4:31',
+                youtubeUrl: 'https://www.youtube.com/watch?v=FVNjDQ3EJa4',
+                imageUrl: '',
+                extraVideos: [
+                    {
+                        label: 'Intel 4004 (4:31)',
+                        isMain: true,
+                        title: 'Vi xử lý Intel 4004 - Khởi nguyên kỷ nguyên CPU',
+                        channel: 'Phát minh đỉnh cao',
+                        duration: '4:31'
+                    },
+                    {
+                        label: 'Tóm tắt nhanh (0:31)',
+                        youtubeUrl: 'https://www.youtube.com/watch?v=hQtATX0Kuu4',
+                        title: 'Intel 4004: Bộ Vi Xử Lý Đầu Tiên Thay Đổi Lịch Sử Công Nghệ Như Thế Nào?',
+                        channel: 'Tùng Dzũ',
+                        duration: '0:31'
+                    },
+                    {
+                        label: 'Từ 4004 đến nay (11:34)',
+                        youtubeUrl: 'https://www.youtube.com/watch?v=lUNmneBEUuA',
+                        title: 'Từ Intel 4004 Đến Nay: CPU Hoạt Động Như Thế Nào?',
+                        channel: 'Khoa-Tech',
+                        duration: '11:34'
+                    }
+                ]
+            },
+            {
+                id: 5,
+                shortTitle: '5. Trí tuệ nhân tạo AI',
+                fullTitle: 'Thế hệ 5: Trí tuệ nhân tạo (AI) & Siêu máy tính',
+                period: 'Hiện tại & Tương lai',
+                milestoneYear: 'Tương lai',
+                milestoneLabel: 'AI • Điện toán lượng tử',
+                milestoneSummary: 'Hướng tới máy tính có khả năng tự học hỏi, hiểu ngôn ngữ tự nhiên, nhận dạng hình ảnh/giọng nói, xử lý dữ liệu lớn và nghiên cứu điện toán lượng tử.',
+                badge: 'Thế hệ 5',
+                accentColor: 'text-pink-300',
+                borderGlow: 'hover:border-pink-400/70',
+                coreTech: 'Xử lý song song quy mô lớn (GPU/TPU), mạng nơ-ron sâu, AI & máy tính lượng tử.',
+                sizePower: 'Từ thiết bị đeo siêu nhỏ (IoT/Edge AI) tới trung tâm dữ liệu siêu máy tính.',
+                speed: 'Hàng triệu tỉ phép tính mỗi giây (PetaFLOPS đến ExaFLOPS).',
+                examples: 'Trợ lý ảo thông minh, xe tự lái, robot AI, dịch thuật tức thời, AI tạo sinh.',
+                language: 'Ngôn ngữ tự nhiên (con người giao tiếp trực tiếp bằng lời nói/văn bản) & framework AI.',
+                description: 'Thế hệ thứ 5 không chỉ dừng ở việc tính toán nhanh hơn mà còn hướng tới khả năng suy luận, học hỏi từ dữ liệu (Machine Learning) và hỗ trợ con người sáng tạo trong y học, giáo dục, khoa học vũ trụ và đời sống hàng ngày.',
+                funFact: 'Trí tuệ nhân tạo giúp rút ngắn thời gian nghiên cứu cấu trúc protein — bài toán sinh học từng mất hàng chục năm — xuống chỉ còn vài phút!',
+                videoTitle: 'Trí Tuệ Nhân Tạo (AI) là gì? Học AI Trong 3 Phút',
+                videoChannel: 'Thái Vân Linh Skills Bridge',
+                videoDuration: '3:19',
+                youtubeUrl: 'https://www.youtube.com/watch?v=M5xe04_4YrU',
+                imageUrl: '',
+                extraVideos: [
+                    {
+                        label: 'AI là gì? (3:19)',
+                        isMain: true,
+                        title: 'Trí Tuệ Nhân Tạo (AI) là gì? Học AI Trong 3 Phút',
+                        channel: 'Thái Vân Linh Skills Bridge',
+                        duration: '3:19'
+                    },
+                    {
+                        label: 'Lịch sử AI (13:12)',
+                        youtubeUrl: 'https://www.youtube.com/watch?v=5hUSW7sb36w',
+                        title: 'Lịch sử phát triển của AI trong 13 phút',
+                        channel: 'Vui Vẻ',
+                        duration: '13:12'
+                    }
+                ]
+            }
+        ];
+
+        /* =====================================================================
+           3. DỮ LIỆU CÂU HỎI TRẮC NGHIỆM TIN HỌC 8 (11 CÂU)
+           ===================================================================== */
+        const QUIZ_QUESTIONS = [
+            {
+                question: 'Công cụ tính toán thủ công lâu đời nhất được con người sử dụng từ hàng nghìn năm trước là gì?',
+                options: ['Máy tính Pascaline', 'Bàn tính (Abacus)', 'Bộ vi xử lý Intel 4004', 'Máy tính điện tử ENIAC'],
+                correct: 1,
+                explanation: 'Bàn tính cổ (Abacus) là công cụ tính toán cơ bản rất sớm trong lịch sử loài người, dùng các hạt trượt trên thanh để thực hiện phép tính.'
+            },
+            {
+                question: 'Ai là người phát minh ra chiếc máy tính cơ khí Pascaline sử dụng hệ thống bánh răng vào năm 1642?',
+                options: ['Charles Babbage', 'Blaise Pascal', 'Alan Turing', 'Jack Kilby'],
+                correct: 1,
+                explanation: 'Nhà toán học, vật lý học người Pháp Blaise Pascal sáng chế máy Pascaline năm 1642 để hỗ trợ cha tính thuế bằng phép cộng và trừ cơ học.'
+            },
+            {
+                question: 'Nhà khoa học nào được mệnh danh là "cha đẻ của máy tính hiện đại" với ý tưởng về Máy tính sai phân và Máy phân tích?',
+                options: ['Charles Babbage', 'Thomas Edison', 'Blaise Pascal', 'Robert Noyce'],
+                correct: 0,
+                explanation: 'Charles Babbage đã thiết kế cỗ máy có đủ bộ phận tương tự máy tính ngày nay (bộ nhớ, bộ xử lý, nhập/xuất bằng thẻ đục lỗ).'
+            },
+            {
+                question: 'Máy tính điện tử thế hệ thứ nhất (1945–1955) sử dụng linh kiện điện tử cốt lõi nào?',
+                options: ['Bóng bán dẫn (Transistor)', 'Đèn điện tử chân không', 'Mạch tích hợp (IC)', 'Bộ vi xử lý (CPU)'],
+                correct: 1,
+                explanation: 'Thế hệ 1 (như ENIAC) sử dụng hàng chục nghìn đèn điện tử chân không nên rất to, nóng và tốn điện.'
+            },
+            {
+                question: 'Chiếc máy tính điện tử đa năng ENIAC (ra đời năm 1945–1946) có đặc điểm nổi bật nào?',
+                options: ['Nặng khoảng 30 tấn, chiếm cả căn phòng', 'Bỏ vừa trong túi áo học sinh', 'Dùng bộ vi xử lý Intel 4004', 'Giao tiếp bằng giọng nói tự nhiên'],
+                correct: 0,
+                explanation: 'ENIAC có kích thước đồ sộ tương đương một căn phòng lớn, nặng xấp xỉ 30 tấn và dùng gần 18.000 bóng đèn điện tử.'
+            },
+            {
+                question: 'So với đèn điện tử chân không, ưu điểm vượt trội của bóng bán dẫn (Transistor) ở thế hệ thứ 2 là gì?',
+                options: ['Cồng kềnh và nóng hơn', 'Nhỏ hơn, bền hơn, chạy nhanh và ít tốn điện hơn', 'Chỉ tính được bằng tay quay', 'Không cần điện để hoạt động'],
+                correct: 1,
+                explanation: 'Transistor nhỏ gọn hơn rất nhiều, độ bền cao, tỏa ít nhiệt và tiêu thụ điện năng thấp hơn hẳn đèn điện tử.'
+            },
+            {
+                question: 'Đặc trưng công nghệ quan trọng nhất của máy tính thế hệ thứ ba (1965–1974) là gì?',
+                options: ['Bánh răng đồng cơ khí', 'Đèn điện tử chân không', 'Mạch tích hợp (IC)', 'Mạng nơ-ron nhân tạo sâu'],
+                correct: 2,
+                explanation: 'Thế hệ thứ 3 dùng mạch tích hợp IC, gói hàng trăm đến hàng nghìn linh kiện trên một phiến silicon nhỏ.'
+            },
+            {
+                question: 'Máy tính thế hệ thứ tư (1974–Nay) phát triển bùng nổ nhờ sự ra đời của thành tựu nào?',
+                options: ['Bàn tính cổ đại', 'Trống từ kích thước lớn', 'Bộ vi xử lý (Microprocessor)', 'Máy hơi nước'],
+                correct: 2,
+                explanation: 'Bộ vi xử lý (khởi đầu với Intel 4004) đã đưa toàn bộ bộ xử lý trung tâm vào một con chip nhỏ, khai sinh kỷ nguyên máy tính cá nhân (PC).'
+            },
+            {
+                question: 'Ai được tôn vinh là lập trình viên đầu tiên trong lịch sử nhờ viết thuật toán cho Máy phân tích của Charles Babbage?',
+                options: ['Ada Lovelace', 'Blaise Pascal', 'Grace Hopper', 'Robert Noyce'],
+                correct: 0,
+                explanation: 'Ada Lovelace là người đầu tiên nhận ra cỗ máy của Babbage có thể xử lý nhiều loại dữ liệu và viết thuật toán cho nó từ thế kỷ 19.'
+            },
+            {
+                question: 'Mục tiêu nổi bật của máy tính thế hệ thứ năm là gì?',
+                options: ['Quay lại sử dụng thẻ đục lỗ', 'Chỉ chạy được duy nhất một phép cộng', 'Ứng dụng Trí tuệ nhân tạo (AI) và xử lý thông minh', 'Làm máy tính to hơn căn phòng'],
+                correct: 2,
+                explanation: 'Thế hệ 5 tập trung vào AI, khả năng học hỏi từ dữ liệu, nhận dạng ngôn ngữ/hình ảnh và điện toán lượng tử.'
+            },
+            {
+                question: 'Nhìn chung, xu hướng phát triển xuyên suốt của máy tính từ thời kỳ cơ khí đến hiện đại là gì?',
+                options: ['Kích thước ngày càng to, tốc độ ngày càng chậm', 'Kích thước ngày càng nhỏ gọn, tốc độ nhanh hơn và thông minh hơn', 'Chi phí ngày càng đắt, chỉ dùng trong phòng thí nghiệm', 'Tiêu thụ điện năng ngày càng nhiều hơn cho mỗi phép tính'],
+                correct: 1,
+                explanation: 'Nhờ tiến bộ công nghệ bán dẫn, máy tính ngày càng thu gọn, mạnh mẽ hơn, tiết kiệm điện, giá hợp lý và ngày càng thân thiện với con người.'
+            }
+        ];
+
+        /* =====================================================================
+           4. QUẢN LÝ TRẠNG THÁI & LƯU TRỮ LOCALSTORAGE AN TOÀN
+           ===================================================================== */
+        const STORAGE_VISITED_KEY = 'bts_tin8_visited_v1';
+        const STORAGE_CUSTOM_MEDIA_KEY = 'bts_tin8_custom_media_v1';
+        const STORAGE_DRIVE_CONFIG_KEY = 'bts_tin8_drive_config_v1';
+        const STORAGE_STUDENT_INFO_KEY = 'bts_tin8_student_v1';
+        const STORAGE_QUIZ_HISTORY_KEY = 'bts_tin8_quiz_history_v1';
+
+        let exhibits = JSON.parse(JSON.stringify(DEFAULT_EXHIBITS));
+        let visitedIds = new Set();
+        let activeTimelineId = 0;
+        let currentModalExhibitIndex = 0;
+        let isOverviewOnlyMode = false;
+        let currentVideoTab = 'main'; // 'main' | 'overview'
+        let activeExtraVideoIdx = 0;
+        let activeSettingsTab = 'drive'; // 'drive' | 'media'
+
+        // Cấu hình Google Drive / Google Sheets
+        let googleDriveConfig = { ...DEFAULT_GOOGLE_DRIVE_CONFIG };
+
+        // Trạng thái học sinh & bài trắc nghiệm
+        let studentInfo = { name: '', className: '', code: '' };
+        let quizStarted = false;
+        let quizIndex = 0;
+        let quizScore = 0;
+        let quizAnswered = false;
+        let quizCompleted = false;
+        let studentAnswers = [];
+        let quizHistory = [];
+        let hasSubmittedCurrentAttempt = false;
+        let submitStatus = 'idle'; // 'idle' | 'sending' | 'sent' | 'error'
+        let lastSubmitMessage = '';
+        let lastResultRecord = null;
+        let toastTimer = null;
+
+        function safeLoadStorage(key, fallback) {
+            try {
+                const raw = window.localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch (err) {
+                return fallback;
+            }
+        }
+
+        function safeSaveStorage(key, value) {
+            try {
+                window.localStorage.setItem(key, JSON.stringify(value));
+            } catch (err) {
+                // Bỏ qua nếu trình duyệt chặn localStorage trong iframe ẩn danh
+            }
+        }
+
+        function sanitizeUrl(rawUrl) {
+            if (!rawUrl || typeof rawUrl !== 'string') return '';
+            const trimmed = rawUrl.trim();
+            if (!trimmed) return '';
+            try {
+                const parsed = new URL(trimmed);
+                if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+                    return parsed.href;
+                }
+            } catch (err) {
+                return '';
+            }
+            return '';
+        }
+
+        function escapeHtml(text) {
+            return String(text === null || text === undefined ? '' : text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function showToast(message, icon = 'ℹ️') {
+            const box = document.getElementById('toastBox');
+            document.getElementById('toastIcon').textContent = icon;
+            document.getElementById('toastMessage').textContent = message;
+            box.classList.remove('hidden');
+            box.classList.add('flex');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add('hidden');
+                box.classList.remove('flex');
+            }, 3400);
+        }
+
+        function copyTextToClipboard(text, successMsg = 'Đã sao chép vào bộ nhớ tạm!') {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.left = '-9999px';
+                document.body.appendChild(ta);
+                ta.select();
+                const ok = document.execCommand('copy');
+                document.body.removeChild(ta);
+                if (ok) {
+                    showToast(successMsg, '📋');
+                    return true;
+                }
+            } catch (err) {
+                // Rơi xuống thông báo lỗi bên dưới
+            }
+            showToast('Không thể sao chép tự động. Vui lòng chọn và nhấn Ctrl+C.', '⚠️');
+            return false;
+        }
+
+        function calculateGrade10(score, total) {
+            if (!total) return '0.0';
+            return ((score / total) * 10).toFixed(1);
+        }
+
+        function csvSafeCell(value) {
+            let str = String(value === null || value === undefined ? '' : value);
+            // Chống lỗi công thức khi mở file CSV bằng Excel / Google Sheets
+            if (/^[=+\-@\t\r]/.test(str)) {
+                str = "'" + str;
+            }
+            return `"${str.replace(/"/g, '""')}"`;
+        }
+
+        function buildCsvContent(records) {
+            const headers = [
+                'Thời gian nộp',
+                'Họ và tên',
+                'Lớp',
+                'STT / Mã HS',
+                'Số câu đúng',
+                'Tổng số câu',
+                'Điểm thang 10',
+                'Tỉ lệ (%)',
+                'Số gian đã xem',
+                'Chi tiết từng câu'
+            ];
+            const rows = [headers.map(csvSafeCell).join(',')];
+            records.forEach(r => {
+                rows.push([
+                    r.timestamp,
+                    r.studentName,
+                    r.className,
+                    r.studentCode,
+                    r.score,
+                    r.total,
+                    r.grade10,
+                    `${r.percent}%`,
+                    r.visitedExhibits,
+                    r.answerSummary
+                ].map(csvSafeCell).join(','));
+            });
+            // Thêm BOM UTF-8 để Microsoft Excel hiển thị đúng dấu tiếng Việt
+            return '\uFEFF' + rows.join('\r\n');
+        }
+
+        function downloadResultsCsv(records, fileName) {
+            try {
+                const csv = buildCsvContent(records);
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileName;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                showToast('Đã tải file CSV! Có thể mở bằng Excel hoặc tải lên Google Drive.', '📥');
+            } catch (err) {
+                showToast('Không thể tải file CSV trên trình duyệt này.', '⚠️');
+            }
+        }
+
+        /* =====================================================================
+           5. CHUYỂN ĐỔI ĐƯỜNG DẪN YOUTUBE SANG EMBED / WATCH
+           ===================================================================== */
+        function extractYouTubeId(url) {
+            if (!url) return '';
+            const trimmed = url.trim();
+            if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
+            try {
+                const parsed = new URL(trimmed);
+                if (parsed.hostname.includes('youtu.be')) {
+                    return parsed.pathname.replace('/', '').split('/')[0];
+                }
+                if (parsed.searchParams.get('v')) {
+                    return parsed.searchParams.get('v');
+                }
+                const embedMatch = parsed.pathname.match(/\/embed\/([a-zA-Z0-9_-]{11})/);
+                if (embedMatch) return embedMatch[1];
+                const shortsMatch = parsed.pathname.match(/\/shorts\/([a-zA-Z0-9_-]{11})/);
+                if (shortsMatch) return shortsMatch[1];
+            } catch (err) {
+                return '';
+            }
+            return '';
+        }
+
+        function getEmbedUrlFromInput(url) {
+            const ytId = extractYouTubeId(url);
+            if (ytId) return `https://www.youtube.com/embed/${ytId}?rel=0`;
+            return sanitizeUrl(url);
+        }
+
+        function getWatchUrlFromInput(url) {
+            const ytId = extractYouTubeId(url);
+            if (ytId) return `https://www.youtube.com/watch?v=${ytId}`;
+            return sanitizeUrl(url) || '#';
+        }
+
+        function loadSavedState() {
+            const savedVisited = safeLoadStorage(STORAGE_VISITED_KEY, []);
+            if (Array.isArray(savedVisited)) {
+                visitedIds = new Set(savedVisited);
+            }
+            const customMedia = safeLoadStorage(STORAGE_CUSTOM_MEDIA_KEY, {});
+            if (customMedia && typeof customMedia === 'object') {
+                exhibits = DEFAULT_EXHIBITS.map(item => {
+                    const custom = customMedia[item.id];
+                    if (!custom) return { ...item };
+                    return {
+                        ...item,
+                        youtubeUrl: sanitizeUrl(custom.youtubeUrl) || item.youtubeUrl,
+                        imageUrl: sanitizeUrl(custom.imageUrl) || ''
+                    };
+                });
+            }
+
+            // Đọc cấu hình Google Drive đã lưu cục bộ
+            const savedDrive = safeLoadStorage(STORAGE_DRIVE_CONFIG_KEY, null);
+            if (savedDrive && typeof savedDrive === 'object') {
+                googleDriveConfig = {
+                    scriptUrl: sanitizeUrl(savedDrive.scriptUrl) || DEFAULT_GOOGLE_DRIVE_CONFIG.scriptUrl,
+                    folderUrl: sanitizeUrl(savedDrive.folderUrl) || DEFAULT_GOOGLE_DRIVE_CONFIG.folderUrl,
+                    autoSubmit: typeof savedDrive.autoSubmit === 'boolean' ? savedDrive.autoSubmit : true
+                };
+            }
+
+            // Đọc cấu hình qua tham số URL (?drive=...&folder=...) khi giáo viên gửi link lớp học
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const paramDrive = sanitizeUrl(params.get('drive') || '');
+                const paramFolder = sanitizeUrl(params.get('folder') || '');
+                if (paramDrive) {
+                    googleDriveConfig.scriptUrl = paramDrive;
+                    googleDriveConfig.autoSubmit = true;
+                }
+                if (paramFolder) {
+                    googleDriveConfig.folderUrl = paramFolder;
+                }
+            } catch (err) {
+                // Bỏ qua nếu trình duyệt không hỗ trợ URLSearchParams
+            }
+
+            const savedStudent = safeLoadStorage(STORAGE_STUDENT_INFO_KEY, null);
+            if (savedStudent && typeof savedStudent === 'object') {
+                studentInfo = {
+                    name: String(savedStudent.name || ''),
+                    className: String(savedStudent.className || ''),
+                    code: String(savedStudent.code || '')
+                };
+            }
+
+            const savedHistory = safeLoadStorage(STORAGE_QUIZ_HISTORY_KEY, []);
+            if (Array.isArray(savedHistory)) {
+                quizHistory = savedHistory;
+            }
+        }
+
+        /* =====================================================================
+           6. HIỂN THỊ PHÒNG TRƯNG BÀY, TIẾN ĐỘ, DÒNG THỜI GIAN & BẢNG SO SÁNH
+           ===================================================================== */
+        function updateProgressUI() {
+            const count = visitedIds.size;
+            const total = exhibits.length;
+            const percent = Math.round((count / total) * 100);
+            document.getElementById('headerProgressText').textContent = `${count}/${total}`;
+            document.getElementById('progressBadge').textContent = `${count} / ${total} gian trưng bày`;
+            document.getElementById('progressBar').style.width = `${percent}%`;
+            const hint = document.getElementById('progressHint');
+            if (count === total) {
+                hint.textContent = `🎉 Tuyệt vời! Bạn đã tham quan trọn vẹn cả ${total} gian trưng bày lịch sử máy tính!`;
+                hint.className = 'mt-2 text-xs text-yellow-300 font-semibold';
+            } else {
+                hint.textContent = `Còn ${total - count} gian trưng bày nữa để hoàn thành chuyến tham quan.`;
+                hint.className = 'mt-2 text-xs text-slate-400';
+            }
+        }
+
+        function renderGallery() {
+            const grid = document.getElementById('galleryGrid');
+            grid.innerHTML = exhibits.map((item, idx) => {
+                const isVisited = visitedIds.has(item.id);
+                const svgFallback = SVG_ARTWORKS[item.id] || SVG_ARTWORKS[0];
+                const customImg = item.imageUrl
+                    ? `<img src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(item.fullTitle)}" class="absolute inset-0 w-full h-full object-cover" onerror="this.remove()">`
+                    : '';
+
+                return `
+                    <button type="button"
+                            data-exhibit-index="${idx}"
+                            class="group text-left rounded-3xl bg-slate-900/75 border ${isVisited ? 'border-emerald-400/50' : 'border-white/15'} ${item.borderGlow} overflow-hidden shadow-xl hover:-translate-y-1.5 hover:shadow-yellow-400/15 transition-all duration-300 flex flex-col cursor-pointer focus:outline-none focus:ring-2 focus:ring-yellow-400">
+                        <!-- Khung tranh SVG (kèm ảnh tùy chỉnh đè lên nếu giáo viên có dán link) -->
+                        <div class="relative w-full aspect-[32/22] bg-slate-950 overflow-hidden">
+                            <div class="w-full h-full group-hover:scale-105 transition-transform duration-500">${svgFallback}</div>
+                            ${customImg}
+                            <div class="absolute top-3 left-3 flex items-center gap-1.5">
+                                <span class="px-2.5 py-1 rounded-full bg-slate-950/80 backdrop-blur-sm border border-white/15 text-[11px] font-bold ${item.accentColor}">${escapeHtml(item.badge)}</span>
+                            </div>
+                            ${isVisited ? `
+                                <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-emerald-500/90 text-slate-950 text-[11px] font-extrabold shadow">✓ Đã xem</span>
+                            ` : `
+                                <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-yellow-400/90 text-slate-950 text-[11px] font-bold shadow opacity-0 group-hover:opacity-100 transition">▶ Xem video</span>
+                            `}
+                        </div>
+
+                        <!-- Nội dung thẻ -->
+                        <div class="p-4 sm:p-5 flex flex-col flex-1 gap-2">
+                            <div class="text-xs font-semibold text-slate-400">${escapeHtml(item.period)}</div>
+                            <h3 class="text-base sm:text-lg font-bold text-white group-hover:text-yellow-300 transition leading-snug">${escapeHtml(item.shortTitle)}</h3>
+                            <p class="text-xs sm:text-sm text-slate-300 line-clamp-2 leading-relaxed flex-1">${escapeHtml(item.milestoneSummary)}</p>
+                            <div class="pt-2 mt-1 border-t border-white/10 flex items-center justify-between text-xs font-semibold">
+                                <span class="${item.accentColor}">${escapeHtml(item.videoDuration)} • Tư liệu</span>
+                                <span class="text-slate-300 group-hover:text-white group-hover:translate-x-1 transition">Khám phá →</span>
+                            </div>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            grid.querySelectorAll('[data-exhibit-index]').forEach(card => {
+                card.addEventListener('click', () => {
+                    openExhibitModal(Number(card.dataset.exhibitIndex));
+                });
+            });
+        }
+
+        function renderTimeline() {
+            const container = document.getElementById('timelineNodes');
+            container.innerHTML = exhibits.map(item => {
+                const active = item.id === activeTimelineId;
+                return `
+                    <button type="button"
+                            data-timeline-id="${item.id}"
+                            class="text-left p-3.5 rounded-2xl border transition cursor-pointer flex flex-col gap-1 min-h-[82px] ${
+                                active
+                                    ? 'bg-yellow-400/15 border-yellow-400 shadow-lg shadow-yellow-500/10'
+                                    : 'bg-slate-950/60 border-white/10 hover:border-yellow-400/40 hover:bg-slate-900'
+                            }">
+                        <span class="text-[11px] font-bold uppercase tracking-wider ${active ? 'text-yellow-300' : 'text-slate-400'}">${escapeHtml(item.milestoneYear)}</span>
+                        <span class="text-sm font-bold ${active ? 'text-white' : 'text-slate-200'} leading-tight">${escapeHtml(item.badge)}</span>
+                        <span class="text-xs text-slate-400 leading-snug">${escapeHtml(item.milestoneLabel)}</span>
+                    </button>
+                `;
+            }).join('');
+
+            container.querySelectorAll('[data-timeline-id]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activeTimelineId = Number(btn.dataset.timelineId);
+                    renderTimeline();
+                });
+            });
+
+            const activeItem = exhibits.find(item => item.id === activeTimelineId) || exhibits[0];
+            document.getElementById('timelineDetailYear').textContent = activeItem.period;
+            document.getElementById('timelineDetailTitle').textContent = activeItem.fullTitle;
+            document.getElementById('timelineDetailText').textContent = activeItem.milestoneSummary;
+
+            const openBtn = document.getElementById('timelineOpenExhibitBtn');
+            const newOpenBtn = openBtn.cloneNode(true);
+            openBtn.parentNode.replaceChild(newOpenBtn, openBtn);
+            newOpenBtn.addEventListener('click', () => {
+                const targetIdx = exhibits.findIndex(item => item.id === activeItem.id);
+                openExhibitModal(targetIdx >= 0 ? targetIdx : 0);
+            });
+        }
+
+        function renderComparisonTable() {
+            const tbody = document.getElementById('comparisonTableBody');
+            tbody.innerHTML = exhibits.map(item => `
+                <tr class="hover:bg-white/5 transition">
+                    <td class="py-3.5 px-4 font-bold ${item.accentColor} whitespace-nowrap">${escapeHtml(item.badge)}</td>
+                    <td class="py-3.5 px-4 text-slate-300 whitespace-nowrap">${escapeHtml(item.period)}</td>
+                    <td class="py-3.5 px-4">${escapeHtml(item.coreTech)}</td>
+                    <td class="py-3.5 px-4">${escapeHtml(item.sizePower)}</td>
+                    <td class="py-3.5 px-4">${escapeHtml(item.speed)}</td>
+                    <td class="py-3.5 px-4 text-yellow-100">${escapeHtml(item.examples)}</td>
+                </tr>
+            `).join('');
+        }
+
+        /* =====================================================================
+           7. MODAL XEM VIDEO & HỒ SƠ HIỆN VẬT
+           ===================================================================== */
+        const videoModal = document.getElementById('videoModal');
+        const videoPlayer = document.getElementById('videoPlayer');
+
+        function applyVideoSource() {
+            const tabMain = document.getElementById('tabMainVideo');
+            const tabOverview = document.getElementById('tabOverviewVideo');
+            const extraBar = document.getElementById('extraVideosBar');
+            const extLink = document.getElementById('externalYoutubeLink');
+            const metaInfo = document.getElementById('videoMetaInfo');
+
+            if (currentVideoTab === 'overview' || isOverviewOnlyMode) {
+                videoPlayer.src = `https://www.youtube.com/embed/${OVERVIEW_VIDEO.youtubeId}?rel=0`;
+                extLink.href = `https://www.youtube.com/watch?v=${OVERVIEW_VIDEO.youtubeId}`;
+                metaInfo.textContent = `Video: "${OVERVIEW_VIDEO.title}" • Kênh: ${OVERVIEW_VIDEO.channel} (${OVERVIEW_VIDEO.duration})`;
+                tabOverview.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-yellow-400 text-slate-950 transition cursor-pointer';
+                tabMain.className = isOverviewOnlyMode
+                    ? 'hidden'
+                    : 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition cursor-pointer';
+                extraBar.classList.add('hidden');
+                extraBar.classList.remove('flex');
+                return;
+            }
+
+            const item = exhibits[currentModalExhibitIndex];
+            const defaultItem = DEFAULT_EXHIBITS.find(d => d.id === item.id) || item;
+            const hasExtras = Array.isArray(item.extraVideos) && item.extraVideos.length > 0;
+            let activeUrl = item.youtubeUrl;
+            let activeTitle = item.videoTitle;
+            let activeChannel = item.videoChannel;
+            let activeDuration = item.videoDuration;
+            let isCustom = item.youtubeUrl !== defaultItem.youtubeUrl;
+
+            if (hasExtras) {
+                const selectedExtra = item.extraVideos[activeExtraVideoIdx] || item.extraVideos[0];
+                if (!selectedExtra.isMain) {
+                    activeUrl = selectedExtra.youtubeUrl;
+                    activeTitle = selectedExtra.title;
+                    activeChannel = selectedExtra.channel;
+                    activeDuration = selectedExtra.duration;
+                    isCustom = false;
+                }
+                extraBar.innerHTML = `<span class="text-xs font-semibold text-slate-400 mr-1">Chọn chủ đề video:</span>` +
+                    item.extraVideos.map((ev, idx) => `
+                        <button type="button" data-extra-idx="${idx}" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                            idx === activeExtraVideoIdx
+                                ? 'bg-amber-400/20 border-amber-400 text-yellow-200'
+                                : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10 hover:text-white'
+                        }">${escapeHtml(ev.label)}</button>
+                    `).join('');
+                extraBar.querySelectorAll('[data-extra-idx]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        activeExtraVideoIdx = Number(btn.dataset.extraIdx);
+                        applyVideoSource();
+                    });
+                });
+                extraBar.classList.remove('hidden');
+                extraBar.classList.add('flex');
+            } else {
+                extraBar.classList.add('hidden');
+                extraBar.classList.remove('flex');
+            }
+
+            videoPlayer.src = getEmbedUrlFromInput(activeUrl);
+            extLink.href = getWatchUrlFromInput(activeUrl);
+            metaInfo.textContent = isCustom
+                ? `Đang phát video tùy chỉnh của giáo viên cho ${item.badge}.`
+                : `Video: "${activeTitle}" • Kênh: ${activeChannel} (${activeDuration})`;
+            tabMain.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-yellow-400 text-slate-950 transition cursor-pointer';
+            tabOverview.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition cursor-pointer';
+        }
+
+        function openExhibitModal(index) {
+            isOverviewOnlyMode = false;
+            currentModalExhibitIndex = (index + exhibits.length) % exhibits.length;
+            currentVideoTab = 'main';
+            activeExtraVideoIdx = 0;
+
+            // Đánh dấu đã tham quan gian trưng bày
+            const item = exhibits[currentModalExhibitIndex];
+            if (!visitedIds.has(item.id)) {
+                visitedIds.add(item.id);
+                safeSaveStorage(STORAGE_VISITED_KEY, Array.from(visitedIds));
+                updateProgressUI();
+                renderGallery();
+                if (visitedIds.size === exhibits.length) {
+                    showToast(`Chúc mừng! Bạn đã khám phá đủ ${exhibits.length} gian trưng bày!`, '🏆');
+                }
+            }
+
+            document.getElementById('modalBadge').textContent = item.badge;
+            document.getElementById('modalPeriod').textContent = item.period;
+            document.getElementById('modalTitle').textContent = item.fullTitle;
+            document.getElementById('modalDescription').textContent = item.description;
+            document.getElementById('modalCoreTech').textContent = item.coreTech;
+            document.getElementById('modalSizePower').textContent = item.sizePower;
+            document.getElementById('modalSpeed').textContent = item.speed;
+            document.getElementById('modalExamples').textContent = `${item.examples} — Ngôn ngữ: ${item.language}`;
+            document.getElementById('modalFunFact').textContent = item.funFact;
+            document.getElementById('modalCounterText').textContent = `Gian ${currentModalExhibitIndex + 1} / ${exhibits.length}`;
+
+            document.getElementById('exhibitDetailsPanel').classList.remove('hidden');
+            document.getElementById('modalFooterNav').classList.remove('hidden');
+            applyVideoSource();
+
+            videoModal.classList.remove('hidden');
+            videoModal.classList.add('flex');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function openOverviewVideoModal() {
+            isOverviewOnlyMode = true;
+            currentVideoTab = 'overview';
+            document.getElementById('modalBadge').textContent = 'Tổng quan';
+            document.getElementById('modalPeriod').textContent = '4 phút 41 giây';
+            document.getElementById('modalTitle').textContent = OVERVIEW_VIDEO.title;
+            document.getElementById('exhibitDetailsPanel').classList.add('hidden');
+            document.getElementById('modalFooterNav').classList.add('hidden');
+            applyVideoSource();
+
+            videoModal.classList.remove('hidden');
+            videoModal.classList.add('flex');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closeVideoModal() {
+            videoModal.classList.add('hidden');
+            videoModal.classList.remove('flex');
+            videoPlayer.src = '';
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        /* =====================================================================
+           8. MODAL CÀI ĐẶT GIÁO VIÊN: GOOGLE DRIVE & LINK VIDEO / ẢNH
+           ===================================================================== */
+        const settingsModal = document.getElementById('settingsModal');
+
+        function updateDriveStatusBadge() {
+            const badge = document.getElementById('driveConfigStatusBadge');
+            if (!badge) return;
+            if (googleDriveConfig.scriptUrl) {
+                badge.textContent = '● Đã kết nối Script';
+                badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 border border-emerald-400/40 text-emerald-200';
+            } else {
+                badge.textContent = '● Chưa cấu hình URL';
+                badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 border border-amber-400/40 text-amber-200';
+            }
+        }
+
+        function switchSettingsTab(tab) {
+            activeSettingsTab = tab;
+            const driveBtn = document.getElementById('settingsTabDrive');
+            const mediaBtn = document.getElementById('settingsTabMedia');
+            const drivePanel = document.getElementById('settingsDrivePanel');
+            const mediaPanel = document.getElementById('settingsMediaPanel');
+
+            if (tab === 'drive') {
+                driveBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-yellow-400 text-slate-950 transition cursor-pointer';
+                mediaBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/5 text-slate-300 hover:text-white transition cursor-pointer';
+                drivePanel.classList.remove('hidden');
+                mediaPanel.classList.add('hidden');
+            } else {
+                mediaBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-yellow-400 text-slate-950 transition cursor-pointer';
+                driveBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/5 text-slate-300 hover:text-white transition cursor-pointer';
+                mediaPanel.classList.remove('hidden');
+                drivePanel.classList.add('hidden');
+            }
+        }
+
+        function openSettingsModal(defaultTab = 'drive') {
+            document.getElementById('driveScriptUrlInput').value = googleDriveConfig.scriptUrl || '';
+            document.getElementById('driveFolderUrlInput').value = googleDriveConfig.folderUrl || '';
+            document.getElementById('driveAutoSubmitInput').checked = googleDriveConfig.autoSubmit !== false;
+            document.getElementById('appsScriptPreviewBox').textContent = APPS_SCRIPT_TEMPLATE;
+            updateDriveStatusBadge();
+
+            const container = document.getElementById('settingsFieldsContainer');
+            container.innerHTML = exhibits.map(item => `
+                <div class="p-4 rounded-2xl bg-slate-900/75 border border-white/10 space-y-2.5">
+                    <div class="text-sm font-bold text-yellow-300">${escapeHtml(item.fullTitle)}</div>
+                    <div>
+                        <label class="block text-xs text-slate-300 mb-1" for="ytInput_${item.id}">Đường dẫn Video YouTube (dạng watch?v=... hoặc youtu.be/...)</label>
+                        <input id="ytInput_${item.id}" type="url" value="${escapeHtml(item.youtubeUrl)}" placeholder="https://www.youtube.com/watch?v=..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-sm text-white placeholder-slate-500 focus:border-yellow-400 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-300 mb-1" for="imgInput_${item.id}">Đường dẫn Ảnh minh họa tùy chọn (bỏ trống để dùng hình SVG mặc định)</label>
+                        <input id="imgInput_${item.id}" type="url" value="${escapeHtml(item.imageUrl)}" placeholder="https://... (tùy chọn)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-sm text-white placeholder-slate-500 focus:border-yellow-400 focus:outline-none">
+                    </div>
+                </div>
+            `).join('');
+
+            switchSettingsTab(defaultTab);
+            settingsModal.classList.remove('hidden');
+            settingsModal.classList.add('flex');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closeSettingsModal() {
+            settingsModal.classList.add('hidden');
+            settingsModal.classList.remove('flex');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        async function sendPayloadToGoogleDrive(scriptUrl, payload) {
+            // Dùng mode: 'no-cors' + text/plain để tránh lỗi CORS preflight khi gọi Google Apps Script Web App
+            await fetch(scriptUrl, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(payload)
+            });
+        }
+
+        async function testGoogleDriveConnection() {
+            const rawUrl = document.getElementById('driveScriptUrlInput').value.trim();
+            const safeUrl = sanitizeUrl(rawUrl);
+            if (!safeUrl || !safeUrl.includes('script.google.com')) {
+                showToast('Vui lòng dán URL Web App Google Apps Script hợp lệ (script.google.com/.../exec).', '⚠️');
+                return;
+            }
+            const btn = document.getElementById('testDriveSendBtn');
+            const originalLabel = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = '⏳ Đang gửi thử...';
+            try {
+                await sendPayloadToGoogleDrive(safeUrl, {
+                    timestamp: new Date().toLocaleString('vi-VN'),
+                    studentName: 'BÀI KIỂM TRA HỆ THỐNG (GV)',
+                    className: 'TEST',
+                    studentCode: '00',
+                    score: QUIZ_QUESTIONS.length,
+                    total: QUIZ_QUESTIONS.length,
+                    grade10: '10.0',
+                    percent: 100,
+                    visitedExhibits: `${visitedIds.size}/${exhibits.length}`,
+                    answerSummary: 'Dữ liệu thử nghiệm kết nối Google Sheets'
+                });
+                showToast('Đã gửi dòng kiểm tra! Hãy mở Google Sheet trên Drive để xem.', '✅');
+            } catch (err) {
+                showToast('Không thể kết nối tới Google Script. Kiểm tra lại mạng hoặc quyền "Bất kỳ ai".', '❌');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = originalLabel;
+            }
+        }
+
+        function copyShareableClassLink() {
+            const rawScript = sanitizeUrl(document.getElementById('driveScriptUrlInput').value.trim());
+            const rawFolder = sanitizeUrl(document.getElementById('driveFolderUrlInput').value.trim());
+            if (!rawScript && !rawFolder) {
+                showToast('Hãy nhập ít nhất URL Apps Script hoặc thư mục Google Drive trước!', '⚠️');
+                return;
+            }
+            try {
+                const url = new URL(window.location.href);
+                if (rawScript) url.searchParams.set('drive', rawScript);
+                else url.searchParams.delete('drive');
+                if (rawFolder) url.searchParams.set('folder', rawFolder);
+                else url.searchParams.delete('folder');
+                copyTextToClipboard(url.toString(), 'Đã sao chép link lớp học kèm cấu hình Google Drive!');
+            } catch (err) {
+                showToast('Lưu ý: tính năng tạo link dùng tốt nhất khi trang đã đưa lên web (Google Sites/GitHub Pages).', 'ℹ️');
+            }
+        }
+
+        function saveCustomSettings(e) {
+            e.preventDefault();
+            const scriptUrlVal = sanitizeUrl(document.getElementById('driveScriptUrlInput').value.trim());
+            const folderUrlVal = sanitizeUrl(document.getElementById('driveFolderUrlInput').value.trim());
+            const autoSubmitVal = document.getElementById('driveAutoSubmitInput').checked;
+            googleDriveConfig = {
+                scriptUrl: scriptUrlVal,
+                folderUrl: folderUrlVal,
+                autoSubmit: autoSubmitVal
+            };
+            safeSaveStorage(STORAGE_DRIVE_CONFIG_KEY, googleDriveConfig);
+            updateDriveStatusBadge();
+
+            const payload = {};
+            exhibits = exhibits.map(item => {
+                const defaultItem = DEFAULT_EXHIBITS.find(d => d.id === item.id) || item;
+                const ytVal = document.getElementById(`ytInput_${item.id}`).value.trim();
+                const imgVal = document.getElementById(`imgInput_${item.id}`).value.trim();
+                const finalYt = sanitizeUrl(ytVal) || defaultItem.youtubeUrl;
+                const finalImg = sanitizeUrl(imgVal);
+                payload[item.id] = { youtubeUrl: finalYt, imageUrl: finalImg };
+                return { ...item, youtubeUrl: finalYt, imageUrl: finalImg };
+            });
+            safeSaveStorage(STORAGE_CUSTOM_MEDIA_KEY, payload);
+
+            renderGallery();
+            if (!quizStarted || quizCompleted) renderQuiz();
+            closeSettingsModal();
+            showToast('Đã lưu toàn bộ cài đặt video, ảnh & Google Drive!', '✅');
+        }
+
+        function resetCustomSettings() {
+            exhibits = JSON.parse(JSON.stringify(DEFAULT_EXHIBITS));
+            googleDriveConfig = { ...DEFAULT_GOOGLE_DRIVE_CONFIG };
+            safeSaveStorage(STORAGE_CUSTOM_MEDIA_KEY, {});
+            safeSaveStorage(STORAGE_DRIVE_CONFIG_KEY, {});
+            renderGallery();
+            if (!quizStarted || quizCompleted) renderQuiz();
+            closeSettingsModal();
+            showToast('Đã khôi phục toàn bộ cài đặt mặc định!', '🔄');
+        }
+
+        /* =====================================================================
+           9. TRẮC NGHIỆM TIN HỌC 8 & GỬI KẾT QUẢ QUA GOOGLE DRIVE
+           ===================================================================== */
+        async function submitResultRecord(record, isManual = false) {
+            if (!googleDriveConfig.scriptUrl) {
+                if (isManual) openSettingsModal('drive');
+                return;
+            }
+            submitStatus = 'sending';
+            lastSubmitMessage = 'Đang gửi kết quả lên Google Sheet trên Google Drive của giáo viên...';
+            renderQuiz();
+            try {
+                await sendPayloadToGoogleDrive(googleDriveConfig.scriptUrl, record);
+                submitStatus = 'sent';
+                lastSubmitMessage = 'Đã gửi yêu cầu lưu kết quả lên Google Drive (Google Sheets) của giáo viên!';
+                if (isManual) showToast('Đã gửi lại kết quả lên Google Drive!', '✅');
+            } catch (err) {
+                submitStatus = 'error';
+                lastSubmitMessage = 'Không thể gửi trực tiếp do lỗi mạng/chặn truy cập. Bạn có thể bấm thử lại hoặc tải file CSV để nộp thủ công.';
+                if (isManual) showToast('Gửi lỗi! Vui lòng thử lại hoặc tải file CSV.', '❌');
+            }
+            renderQuiz();
+        }
+
+        function buildCurrentResultRecord() {
+            const total = QUIZ_QUESTIONS.length;
+            const percent = Math.round((quizScore / total) * 100);
+            const grade10 = calculateGrade10(quizScore, total);
+            const answerSummary = studentAnswers.map((ans, idx) => `C${idx + 1}:${ans && ans.isRight ? 'Đ' : 'S'}`).join(' ');
+            return {
+                timestamp: new Date().toLocaleString('vi-VN'),
+                studentName: studentInfo.name.trim(),
+                className: studentInfo.className.trim(),
+                studentCode: studentInfo.code.trim(),
+                score: quizScore,
+                total,
+                grade10,
+                percent,
+                visitedExhibits: `${visitedIds.size}/${exhibits.length}`,
+                answerSummary
+            };
+        }
+
+        function renderHistorySectionHtml() {
+            if (!quizHistory.length) return '';
+            const rows = quizHistory.slice(0, 6).map(r => `
+                <tr class="border-t border-white/10 text-xs">
+                    <td class="py-2 px-3 text-slate-300 whitespace-nowrap">${escapeHtml(r.timestamp)}</td>
+                    <td class="py-2 px-3 text-white font-semibold">${escapeHtml(r.studentName)}</td>
+                    <td class="py-2 px-3 text-yellow-200 whitespace-nowrap">${escapeHtml(r.className)}</td>
+                    <td class="py-2 px-3 text-emerald-300 font-bold whitespace-nowrap">${escapeHtml(r.score)}/${escapeHtml(r.total)} (${escapeHtml(r.grade10)}đ)</td>
+                </tr>
+            `).join('');
+            return `
+                <div class="mt-5 pt-4 border-t border-white/10 text-left space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Lịch sử nộp bài trên thiết bị này (${quizHistory.length} lượt)</span>
+                        <button id="exportAllHistoryCsvBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-yellow-200 text-xs font-semibold transition cursor-pointer">📥 Xuất tất cả ra CSV</button>
+                    </div>
+                    <div class="overflow-x-auto custom-scrollbar rounded-xl border border-white/10 bg-slate-950/60">
+                        <table class="w-full min-w-[440px] text-left">
+                            <thead>
+                                <tr class="text-[11px] text-slate-400 uppercase bg-white/5">
+                                    <th class="py-2 px-3">Thời gian</th>
+                                    <th class="py-2 px-3">Họ và tên</th>
+                                    <th class="py-2 px-3">Lớp</th>
+                                    <th class="py-2 px-3">Điểm</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rows}</tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderQuiz() {
+            const container = document.getElementById('quizContainer');
+            const total = QUIZ_QUESTIONS.length;
+            document.getElementById('quizScoreText').textContent = `${quizScore}/${total}`;
+
+            // Bước 1: Nhập thông tin học sinh trước khi làm bài
+            if (!quizStarted) {
+                const isDriveReady = Boolean(googleDriveConfig.scriptUrl);
+                container.innerHTML = `
+                    <form id="studentStartForm" class="space-y-4 rounded-2xl bg-slate-900/70 border border-white/10 p-5 sm:p-6">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-white/10">
+                            <div class="text-sm sm:text-base font-bold text-white">📝 Thông tin học sinh (dùng ghi nhận điểm trên Google Drive)</div>
+                            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${
+                                isDriveReady
+                                    ? 'bg-emerald-500/20 border border-emerald-400/40 text-emerald-200'
+                                    : 'bg-amber-500/20 border border-amber-400/40 text-amber-200'
+                            }">
+                                ${isDriveReady ? '🟢 Đã kết nối Google Drive GV' : '🟡 Chưa cấu hình URL Drive tự động'}
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                            <div class="sm:col-span-2">
+                                <label for="studentNameInput" class="block text-xs font-semibold text-slate-300 mb-1">Họ và tên học sinh <span class="text-rose-400">*</span></label>
+                                <input id="studentNameInput" type="text" value="${escapeHtml(studentInfo.name)}" placeholder="Ví dụ: Nguyễn Minh Anh" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-sm text-white placeholder-slate-500 focus:border-yellow-400 focus:outline-none">
+                            </div>
+                            <div>
+                                <label for="studentClassInput" class="block text-xs font-semibold text-slate-300 mb-1">Lớp <span class="text-rose-400">*</span></label>
+                                <input id="studentClassInput" type="text" value="${escapeHtml(studentInfo.className)}" placeholder="Ví dụ: 8A1" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-sm text-white placeholder-slate-500 focus:border-yellow-400 focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 items-end">
+                            <div>
+                                <label for="studentCodeInput" class="block text-xs font-semibold text-slate-300 mb-1">STT / Mã học sinh (tùy chọn)</label>
+                                <input id="studentCodeInput" type="text" value="${escapeHtml(studentInfo.code)}" placeholder="Ví dụ: 12" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-sm text-white placeholder-slate-500 focus:border-yellow-400 focus:outline-none">
+                            </div>
+                            <div class="sm:col-span-2 flex flex-wrap items-center justify-end gap-2">
+                                <button id="openDriveSetupInlineBtn" type="button" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 text-xs sm:text-sm font-semibold transition cursor-pointer min-h-[44px]">⚙️ GV cài Google Drive</button>
+                                <button type="submit" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-300 hover:to-amber-400 text-slate-950 font-bold text-sm shadow-lg shadow-yellow-500/20 transition cursor-pointer min-h-[44px]">Bắt đầu làm bài (${total} câu) →</button>
+                            </div>
+                        </div>
+
+                        <p id="studentFormError" class="hidden text-xs sm:text-sm text-rose-300 font-medium"></p>
+                        ${!isDriveReady ? '<p class="text-xs text-slate-400">Học sinh vẫn có thể làm bài bình thường và tải file <strong>.CSV</strong> hoặc sao chép phiếu điểm gửi giáo viên. Để tự động đổ điểm vào Google Sheet trên Google Drive, giáo viên bấm <strong>"GV cài Google Drive"</strong>.</p>' : ''}
+                        ${renderHistorySectionHtml()}
+                    </form>
+                `;
+
+                document.getElementById('openDriveSetupInlineBtn').addEventListener('click', () => openSettingsModal('drive'));
+                const exportAllBtn = document.getElementById('exportAllHistoryCsvBtn');
+                if (exportAllBtn) {
+                    exportAllBtn.addEventListener('click', () => {
+                        downloadResultsCsv(quizHistory, `TongHop_Diem_TinHoc8_${Date.now()}.csv`);
+                    });
+                }
+
+                document.getElementById('studentStartForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const name = document.getElementById('studentNameInput').value.trim();
+                    const className = document.getElementById('studentClassInput').value.trim();
+                    const code = document.getElementById('studentCodeInput').value.trim();
+                    const errEl = document.getElementById('studentFormError');
+                    if (!name || !className) {
+                        errEl.textContent = 'Vui lòng nhập đầy đủ Họ và tên cùng Lớp trước khi bắt đầu!';
+                        errEl.classList.remove('hidden');
+                        return;
+                    }
+                    studentInfo = { name, className, code };
+                    safeSaveStorage(STORAGE_STUDENT_INFO_KEY, studentInfo);
+                    quizStarted = true;
+                    quizIndex = 0;
+                    quizScore = 0;
+                    quizAnswered = false;
+                    quizCompleted = false;
+                    studentAnswers = [];
+                    hasSubmittedCurrentAttempt = false;
+                    submitStatus = 'idle';
+                    lastSubmitMessage = '';
+                    lastResultRecord = null;
+                    renderQuiz();
+                });
+                return;
+            }
+
+            // Bước 3: Màn hình kết quả & gửi bài lên Google Drive
+            if (quizCompleted) {
+                const record = lastResultRecord || buildCurrentResultRecord();
+                let title = 'Cố gắng hơn lần sau nhé!';
+                let badgeEmoji = '📚';
+                if (record.percent >= 90) { title = 'Xuất sắc! Nhà sử học máy tính nhí!'; badgeEmoji = '🏆'; }
+                else if (record.percent >= 70) { title = 'Làm tốt lắm! Bạn nắm vững kiến thức bài học!'; badgeEmoji = '🌟'; }
+                else if (record.percent >= 50) { title = 'Khá tốt! Hãy xem lại các gian trưng bày để đạt điểm cao hơn.'; badgeEmoji = '👏'; }
+
+                let statusBannerHtml = '';
+                if (googleDriveConfig.scriptUrl) {
+                    if (submitStatus === 'sending') {
+                        statusBannerHtml = `<div class="p-3.5 rounded-xl bg-sky-500/15 border border-sky-400/40 text-sky-200 text-sm font-medium">⏳ ${escapeHtml(lastSubmitMessage)}</div>`;
+                    } else if (submitStatus === 'sent') {
+                        statusBannerHtml = `<div class="p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 text-sm font-medium">✅ ${escapeHtml(lastSubmitMessage)}</div>`;
+                    } else if (submitStatus === 'error') {
+                        statusBannerHtml = `<div class="p-3.5 rounded-xl bg-rose-500/15 border border-rose-400/40 text-rose-200 text-sm font-medium">❌ ${escapeHtml(lastSubmitMessage)}</div>`;
+                    } else {
+                        statusBannerHtml = `<div class="p-3.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-200 text-sm font-medium">☁️ Đã sẵn sàng gửi kết quả lên Google Drive của giáo viên — nhấn nút bên dưới để nộp bài!</div>`;
+                    }
+                } else {
+                    statusBannerHtml = `<div class="p-3.5 rounded-xl bg-amber-500/15 border border-amber-400/35 text-amber-100 text-xs sm:text-sm">ℹ️ Giáo viên chưa cấu hình URL Google Apps Script. Hãy bấm <strong>"Tải file CSV"</strong> hoặc <strong>"Sao chép phiếu điểm"</strong> để nộp qua Google Drive / Zalo!</div>`;
+                }
+
+                const textSummary = `KẾT QUẢ BẢO TÀNG SỐ - TIN HỌC 8\nHọ tên: ${record.studentName}\nLớp: ${record.className}${record.studentCode ? ' | STT/Mã: ' + record.studentCode : ''}\nSố câu đúng: ${record.score}/${record.total} (${record.percent}%)\nĐiểm thang 10: ${record.grade10}\nĐã tham quan: ${record.visitedExhibits} gian\nThời gian: ${record.timestamp}\nChi tiết: ${record.answerSummary}`;
+
+                container.innerHTML = `
+                    <div class="text-center py-6 px-4 sm:px-6 rounded-2xl bg-slate-900/70 border border-yellow-400/30 space-y-4">
+                        <div class="text-5xl">${badgeEmoji}</div>
+                        <h3 class="text-xl sm:text-2xl font-extrabold text-yellow-300">${title}</h3>
+                        <p class="text-sm text-slate-300">
+                            Học sinh: <strong class="text-white">${escapeHtml(record.studentName)}</strong> • Lớp: <strong class="text-yellow-200">${escapeHtml(record.className)}</strong>${record.studentCode ? ` • STT/Mã: <strong class="text-white">${escapeHtml(record.studentCode)}</strong>` : ''}
+                        </p>
+
+                        <div class="grid grid-cols-3 gap-2.5 max-w-md mx-auto pt-1">
+                            <div class="p-3 rounded-xl bg-slate-950/75 border border-white/10">
+                                <div class="text-[11px] text-slate-400">Số câu đúng</div>
+                                <div class="text-lg font-extrabold text-white">${record.score}/${record.total}</div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-950/75 border border-yellow-400/30">
+                                <div class="text-[11px] text-yellow-300">Thang điểm 10</div>
+                                <div class="text-lg font-extrabold text-yellow-400">${record.grade10}</div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-950/75 border border-white/10">
+                                <div class="text-[11px] text-slate-400">Đã tham quan</div>
+                                <div class="text-lg font-extrabold text-emerald-300">${record.visitedExhibits}</div>
+                            </div>
+                        </div>
+
+                        <div class="max-w-xl mx-auto">${statusBannerHtml}</div>
+
+                        <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+                            ${googleDriveConfig.scriptUrl ? `
+                                <button id="manualSendDriveBtn" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm transition cursor-pointer min-h-[44px]">
+                                    ${submitStatus === 'sent' ? '☁️ Gửi lại lên Google Drive' : '☁️ Gửi lên Google Drive ngay'}
+                                </button>
+                            ` : ''}
+                            <button id="downloadCsvBtn" type="button" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm transition cursor-pointer min-h-[44px]">📥 Tải file CSV</button>
+                            <button id="copyResultTextBtn" type="button" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs sm:text-sm transition cursor-pointer min-h-[44px]">📋 Sao chép phiếu điểm</button>
+                            ${googleDriveConfig.folderUrl ? `
+                                <a href="${escapeHtml(googleDriveConfig.folderUrl)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/40 text-yellow-200 font-semibold text-xs sm:text-sm transition min-h-[44px] inline-flex items-center">📂 Mở thư mục Drive nộp bài</a>
+                            ` : ''}
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-center gap-3 pt-2 border-t border-white/10">
+                            <button id="restartQuizBtn" type="button" class="px-5 py-2.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-bold text-sm transition cursor-pointer min-h-[44px]">🔄 Làm lại bài</button>
+                            <button id="changeStudentBtn" type="button" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm transition cursor-pointer min-h-[44px]">👤 Đổi học sinh</button>
+                        </div>
+
+                        ${renderHistorySectionHtml()}
+                    </div>
+                `;
+
+                const manualBtn = document.getElementById('manualSendDriveBtn');
+                if (manualBtn) {
+                    manualBtn.addEventListener('click', () => submitResultRecord(record, true));
+                }
+                document.getElementById('downloadCsvBtn').addEventListener('click', () => {
+                    const safeClass = record.className.replace(/[^a-zA-Z0-9_-]/g, '_') || 'Lop8';
+                    const safeName = record.studentName.replace(/\s+/g, '_').replace(/[^\p{L}\p{N}_-]/gu, '') || 'HocSinh';
+                    downloadResultsCsv([record], `KetQua_Tin8_${safeClass}_${safeName}.csv`);
+                });
+                document.getElementById('copyResultTextBtn').addEventListener('click', () => {
+                    copyTextToClipboard(textSummary, 'Đã sao chép phiếu điểm học sinh!');
+                });
+                const exportAllBtn = document.getElementById('exportAllHistoryCsvBtn');
+                if (exportAllBtn) {
+                    exportAllBtn.addEventListener('click', () => {
+                        downloadResultsCsv(quizHistory, `TongHop_Diem_TinHoc8_${Date.now()}.csv`);
+                    });
+                }
+                document.getElementById('restartQuizBtn').addEventListener('click', () => {
+                    quizIndex = 0;
+                    quizScore = 0;
+                    quizAnswered = false;
+                    quizCompleted = false;
+                    studentAnswers = [];
+                    hasSubmittedCurrentAttempt = false;
+                    submitStatus = 'idle';
+                    lastResultRecord = null;
+                    renderQuiz();
+                });
+                document.getElementById('changeStudentBtn').addEventListener('click', () => {
+                    quizStarted = false;
+                    quizCompleted = false;
+                    quizScore = 0;
+                    renderQuiz();
+                });
+                return;
+            }
+
+            // Bước 2: Đang làm bài câu hỏi trắc nghiệm
+            const q = QUIZ_QUESTIONS[quizIndex];
+            const labels = ['A', 'B', 'C', 'D'];
+            container.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-slate-400">
+                        <div class="flex items-center gap-2">
+                            <span class="font-semibold text-yellow-300">Câu ${quizIndex + 1} / ${total}</span>
+                            <span class="text-slate-600">•</span>
+                            <span class="text-slate-300">HS: <strong class="text-white">${escapeHtml(studentInfo.name)}</strong> (${escapeHtml(studentInfo.className)})</span>
+                        </div>
+                        <button id="editStudentMidQuizBtn" type="button" class="text-xs text-slate-400 hover:text-yellow-300 underline cursor-pointer">Đổi thông tin</button>
+                    </div>
+                    <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-yellow-400 to-rose-400 transition-all duration-300" style="width: ${((quizIndex + 1) / total) * 100}%"></div>
+                    </div>
+
+                    <h3 class="text-base sm:text-lg font-bold text-white leading-relaxed pt-1">${escapeHtml(q.question)}</h3>
+
+                    <div id="quizOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        ${q.options.map((opt, i) => `
+                            <button type="button"
+                                    data-opt-index="${i}"
+                                    class="text-left p-3.5 rounded-2xl bg-slate-900/75 hover:bg-slate-800 border border-white/15 hover:border-yellow-400/60 transition flex items-start gap-3 cursor-pointer min-h-[54px]">
+                                <span class="w-7 h-7 rounded-lg bg-white/10 text-yellow-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${labels[i]}</span>
+                                <span class="text-sm text-slate-100 leading-snug">${escapeHtml(opt)}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <div id="quizFeedback" class="hidden rounded-2xl p-4 text-sm leading-relaxed"></div>
+
+                    <div class="flex justify-end pt-2">
+                        <button id="nextQuestionBtn" type="button" class="hidden px-5 py-2.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-bold text-sm transition cursor-pointer min-h-[44px]">
+                            ${quizIndex === total - 1 ? 'Hoàn thành & Xem điểm' : 'Câu tiếp theo →'}
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('editStudentMidQuizBtn').addEventListener('click', () => {
+                quizStarted = false;
+                renderQuiz();
+            });
+
+            const optionBtns = container.querySelectorAll('[data-opt-index]');
+            optionBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (quizAnswered) return;
+                    quizAnswered = true;
+                    const chosen = Number(btn.dataset.optIndex);
+                    const isRight = chosen === q.correct;
+                    if (isRight) quizScore += 1;
+                    studentAnswers[quizIndex] = { chosen, isRight };
+
+                    optionBtns.forEach(other => {
+                        const idx = Number(other.dataset.optIndex);
+                        other.disabled = true;
+                        other.classList.remove('hover:bg-slate-800', 'hover:border-yellow-400/60', 'cursor-pointer');
+                        other.classList.add('cursor-default');
+                        if (idx === q.correct) {
+                            other.className = 'text-left p-3.5 rounded-2xl bg-emerald-500/20 border-2 border-emerald-400 flex items-start gap-3 min-h-[54px]';
+                        } else if (idx === chosen && !isRight) {
+                            other.className = 'text-left p-3.5 rounded-2xl bg-rose-500/20 border-2 border-rose-400 flex items-start gap-3 min-h-[54px]';
+                        } else {
+                            other.classList.add('opacity-55');
+                        }
+                    });
+
+                    const fb = document.getElementById('quizFeedback');
+                    fb.className = isRight
+                        ? 'rounded-2xl p-4 text-sm leading-relaxed bg-emerald-500/15 border border-emerald-400/40 text-emerald-100'
+                        : 'rounded-2xl p-4 text-sm leading-relaxed bg-rose-500/15 border border-rose-400/40 text-rose-100';
+                    fb.innerHTML = `<strong class="block mb-1">${isRight ? '✅ Chính xác!' : '❌ Chưa chính xác!'}</strong>${escapeHtml(q.explanation)}`;
+                    fb.classList.remove('hidden');
+
+                    document.getElementById('quizScoreText').textContent = `${quizScore}/${total}`;
+                    document.getElementById('nextQuestionBtn').classList.remove('hidden');
+                });
+            });
+
+            document.getElementById('nextQuestionBtn').addEventListener('click', () => {
+                quizAnswered = false;
+                if (quizIndex < total - 1) {
+                    quizIndex += 1;
+                    renderQuiz();
+                } else {
+                    quizCompleted = true;
+                    lastResultRecord = buildCurrentResultRecord();
+                    quizHistory.unshift(lastResultRecord);
+                    if (quizHistory.length > 50) quizHistory = quizHistory.slice(0, 50);
+                    safeSaveStorage(STORAGE_QUIZ_HISTORY_KEY, quizHistory);
+                    renderQuiz();
+                    // Tự động gửi lên Google Drive nếu giáo viên đã cấu hình & bật tự động gửi
+                    if (!hasSubmittedCurrentAttempt && googleDriveConfig.scriptUrl && googleDriveConfig.autoSubmit) {
+                        hasSubmittedCurrentAttempt = true;
+                        submitResultRecord(lastResultRecord, false);
+                    }
+                }
+            });
+        }
+
+        /* =====================================================================
+           10. GẮN SỰ KIỆN & KHỞI TẠO ỨNG DỤNG
+           ===================================================================== */
+        function bindEvents() {
+            // Nút mở video tổng quan
+            document.getElementById('openOverviewBtn').addEventListener('click', openOverviewVideoModal);
+
+            // Sự kiện modal video
+            document.getElementById('closeVideoModalBtn').addEventListener('click', closeVideoModal);
+            videoModal.addEventListener('click', (e) => {
+                if (e.target === videoModal) closeVideoModal();
+            });
+            document.getElementById('tabMainVideo').addEventListener('click', () => {
+                currentVideoTab = 'main';
+                applyVideoSource();
+            });
+            document.getElementById('tabOverviewVideo').addEventListener('click', () => {
+                currentVideoTab = 'overview';
+                applyVideoSource();
+            });
+            document.getElementById('prevExhibitBtn').addEventListener('click', () => {
+                openExhibitModal(currentModalExhibitIndex - 1);
+            });
+            document.getElementById('nextExhibitBtn').addEventListener('click', () => {
+                openExhibitModal(currentModalExhibitIndex + 1);
+            });
+
+            // Sự kiện modal cài đặt giáo viên (Video/Ảnh & Google Drive)
+            document.getElementById('openSettingsBtn').addEventListener('click', () => openSettingsModal('drive'));
+            document.getElementById('settingsTabDrive').addEventListener('click', () => switchSettingsTab('drive'));
+            document.getElementById('settingsTabMedia').addEventListener('click', () => switchSettingsTab('media'));
+            document.getElementById('copyAppsScriptBtn').addEventListener('click', () => {
+                copyTextToClipboard(APPS_SCRIPT_TEMPLATE, 'Đã sao chép mã Google Apps Script!');
+            });
+            document.getElementById('toggleScriptPreviewBtn').addEventListener('click', () => {
+                document.getElementById('appsScriptPreviewBox').classList.toggle('hidden');
+            });
+            document.getElementById('testDriveSendBtn').addEventListener('click', testGoogleDriveConnection);
+            document.getElementById('copyShareLinkBtn').addEventListener('click', copyShareableClassLink);
+            document.getElementById('closeSettingsBtn').addEventListener('click', closeSettingsModal);
+            document.getElementById('cancelSettingsBtn').addEventListener('click', closeSettingsModal);
+            document.getElementById('settingsForm').addEventListener('submit', saveCustomSettings);
+            document.getElementById('resetSettingsBtn').addEventListener('click', resetCustomSettings);
+            settingsModal.addEventListener('click', (e) => {
+                if (e.target === settingsModal) closeSettingsModal();
+            });
+
+            // Hỗ trợ phím tắt (Escape đóng modal, ArrowLeft/Right chuyển gian)
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    if (!videoModal.classList.contains('hidden')) closeVideoModal();
+                    if (!settingsModal.classList.contains('hidden')) closeSettingsModal();
+                } else if (!videoModal.classList.contains('hidden') && !isOverviewOnlyMode) {
+                    if (e.key === 'ArrowLeft') openExhibitModal(currentModalExhibitIndex - 1);
+                    if (e.key === 'ArrowRight') openExhibitModal(currentModalExhibitIndex + 1);
+                }
+            });
+        }
+
+        function initApp() {
+            try {
+                loadSavedState();
+                updateProgressUI();
+                renderGallery();
+                renderTimeline();
+                renderComparisonTable();
+                renderQuiz();
+                bindEvents();
+            } catch (err) {
+                console.error('Lỗi khởi tạo Bảo tàng số:', err);
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>
